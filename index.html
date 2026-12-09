@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÔN TẬP HK I – Công nghệ Chăn nuôi 11</title>
+  <!-- Google Fonts hỗ trợ tiếng Việt sắc nét, sinh động -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            display: ['"Nunito"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+            },
+            sunny: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Tùy chỉnh thanh cuộn và hiệu ứng mượt */
+    html { scroll-behavior: smooth; }
+    body {
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 50%, #fefce8 100%);
+      min-height: 100vh;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(22, 163, 74, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+    .btn-bounce {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+    .btn-bounce:active {
+      transform: scale(0.97);
+    }
+    @keyframes pulse-warn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .timer-danger {
+      animation: pulse-warn 1s infinite;
+    }
+    /* Canvas pháo hoa chúc mừng */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Canvas hiệu ứng pháo hoa khi đạt điểm cao -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Thanh điều hướng cố định phía trên -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Logo & Tên ứng dụng -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md">
+          <!-- Icon SVG nông nghiệp/chăn nuôi -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 9l10 6 10-6-10-6z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12v6c0 1.66 2.69 3 6 3s6-1.34 6-3v-6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-base sm:text-lg text-emerald-800 tracking-tight">ÔN TẬP HK I</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">Công nghệ Chăn nuôi 11</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500">Kết nối tri thức với cuộc sống • Bài 1 – Bài 9</p>
+        </div>
+      </div>
+
+      <!-- Khu vực đồng hồ (hiển thị khi đang làm bài) & công cụ -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Đồng hồ đếm ngược -->
+        <div id="header-timer-box" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm sm:text-base">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="13" r="8" />
+            <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6" />
+          </svg>
+          <span id="timer-display">45:00</span>
+        </div>
+
+        <!-- Nút Bật/Tắt âm thanh -->
+        <button id="btn-toggle-sound" type="button" onclick="toggleSound()" title="Bật/Tắt hiệu ứng âm thanh"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-700 transition btn-bounce">
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+
+        <!-- Nút Cấu hình & Hướng dẫn Google Sheet -->
+        <button type="button" onclick="openSheetModal()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-semibold text-xs sm:text-sm transition btn-bounce">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6h6v6m-8 4h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>Google Sheet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VÙNG THÔNG BÁO NỔI (Thay thế hoàn toàn alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- MODAL XÁC NHẬN NỘP BÀI / LÀM LẠI -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-100 transform transition-all">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+      <h3 id="confirm-title" class="font-display font-extrabold text-xl text-slate-800 mb-2">Xác nhận nộp bài?</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed mb-6">Bạn đã hoàn thành các câu hỏi chưa? Sau khi nộp bài, hệ thống sẽ chấm điểm và hiển thị lời giải chi tiết.</p>
+      <div class="flex items-center justify-end gap-3">
+        <button type="button" onclick="closeConfirmModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Quay lại làm tiếp
+        </button>
+        <button id="confirm-ok-btn" type="button"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition btn-bounce">
+          Đồng ý nộp bài
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH & HƯỚNG DẪN GOOGLE SHEET -->
+  <div id="sheet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl border border-sky-100 my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold mb-1">Dành cho Giáo viên & Quản trị</span>
+          <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-800">Kết nối Google Sheet qua Google Apps Script</h3>
+        </div>
+        <button type="button" onclick="closeSheetModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Ô nhập URL Apps Script -->
+      <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 mb-6">
+        <label for="gas-url-input" class="block text-sm font-bold text-sky-900 mb-1.5">
+          1. Dán đường dẫn Web App Google Apps Script (kết thúc bằng <code class="bg-white px-1.5 py-0.5 rounded text-sky-700">/exec</code>):
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-sky-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button type="button" onclick="saveGasUrl()"
+            class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition btn-bounce">
+            Lưu cấu hình
+          </button>
+        </div>
+        <p id="gas-status-text" class="text-xs text-slate-600 mt-2">
+          Trạng thái: <span class="font-semibold text-amber-700">Chưa cấu hình link (kết quả vẫn lưu tạm trên trình duyệt).</span>
+        </p>
+      </div>
+
+      <!-- Hướng dẫn từng bước -->
+      <div class="space-y-4 text-sm text-slate-700">
+        <h4 class="font-bold text-base text-slate-800">2. Hướng dẫn 4 bước tạo Google Sheet nhận điểm tự động:</h4>
+        <ol class="list-decimal list-inside space-y-2 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <li>Tạo một file <strong>Google Sheet</strong> mới, đặt tên trang tính đầu tiên là <code class="bg-white px-1.5 py-0.5 rounded border">KetQua</code> và tạo dòng tiêu đề ở hàng 1 gồm các cột: <code class="bg-white px-1.5 py-0.5 rounded border">Thời gian nộp | Họ và tên | Lớp | Chế độ làm bài | Điểm TN | Điểm Đúng/Sai | Điểm Tự luận | Tổng điểm | Thời gian làm bài</code>.</li>
+          <li>Trên thanh menu Google Sheet, chọn <strong>Tiện ích mở rộng (Extensions) &rarr; Apps Script</strong>.</li>
+          <li>Xóa toàn bộ mã mặc định, dán đoạn mã bên dưới vào và bấm biểu tượng <strong>Lưu (Ctrl + S)</strong>.</li>
+          <li>Bấm <strong>Triển khai (Deploy) &rarr; Tùy chọn triển khai mới (New deployment)</strong> &rarr; Chọn loại <strong>Ứng dụng web (Web app)</strong> &rarr; Mục <em>Người có quyền truy cập (Who has access)</em> chọn <strong>Bất kỳ ai (Anyone)</strong> &rarr; Bấm <strong>Triển khai</strong>, cấp quyền và sao chép URL <code class="bg-white px-1 rounded">/exec</code> dán vào ô phía trên.</li>
+        </ol>
+
+        <!-- Khối mã Apps Script + nút Copy -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-slate-800">3. Mã Google Apps Script mẫu:</span>
+            <button type="button" onclick="copyAppsScriptCode()"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition btn-bounce">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              <span>Sao chép mã</span>
+            </button>
+          </div>
+          <pre id="apps-script-code" class="bg-slate-900 text-emerald-300 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed font-mono select-all">function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("KetQua") 
+                || SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    
+    // Tạo dòng tiêu đề nếu bảng tính còn trống
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Thời gian nộp", "Họ và tên", "Lớp", "Chế độ làm bài",
+        "Điểm TN (3đ)", "Điểm Đúng/Sai (4đ)", "Điểm Tự luận (3đ)",
+        "Tổng điểm (/10)", "Thời gian làm bài"
+      ]);
+    }
+    
+    sheet.appendRow([
+      new Date().toLocaleString("vi-VN"),
+      data.fullName || "",
+      data.className || "",
+      data.modeLabel || "",
+      data.scorePart1 || 0,
+      data.scorePart2 || 0,
+      data.scorePart3 || 0,
+      data.totalScore || 0,
+      data.durationText || ""
+    ]);
+    
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- MÀN HÌNH 1: KHỞI ĐỘNG & NHẬP THÔNG TIN HỌC SINH            -->
+    <!-- ========================================================= -->
+    <section id="screen-start" class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-3xl card-shadow border border-emerald-100 overflow-hidden">
+        <!-- Banner minh họa sinh động bằng SVG -->
+        <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-6 sm:p-8 text-white relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-xs font-bold mb-3">
+              🌱 Ôn luyện tương tác • Chấm điểm tự động
+            </span>
+            <h2 class="font-display font-black text-2xl sm:text-4xl leading-tight mb-2">
+              ÔN TẬP CUỐI HỌC KÌ I<br/>CÔNG NGHỆ CHĂN NUÔI 11
+            </h2>
+            <p class="text-emerald-50 text-sm sm:text-base leading-relaxed">
+              Hệ thống 30 câu hỏi bám sát ma trận &amp; đề kiểm tra (Chủ đề 1, 2, 3), đầy đủ lời giải chi tiết, lưu ý lỗi sai thường gặp và sơ đồ trực quan.
+            </p>
+          </div>
+          <!-- Hình minh họa nông trại thông minh SVG -->
+          <svg class="hidden md:block absolute right-4 bottom-0 w-64 h-44 opacity-95" viewBox="0 0 260 180" fill="none">
+            <circle cx="205" cy="40" r="22" fill="#FDE047" fill-opacity="0.85"/>
+            <path d="M0 150 Q70 120 140 145 T260 135 L260 180 L0 180 Z" fill="#15803D"/>
+            <path d="M0 162 Q90 140 180 160 T260 152 L260 180 L0 180 Z" fill="#166534"/>
+            <!-- Nhà kho / trang trại -->
+            <path d="M55 105 L95 75 L135 105 L135 150 L55 150 Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>
+            <path d="M48 107 L95 70 L142 107" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+            <rect x="83" y="118" width="24" height="32" rx="3" fill="#B45309"/>
+            <!-- Silo thức ăn -->
+            <rect x="148" y="88" width="28" height="62" rx="14" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="148" y1="112" x2="176" y2="112" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="148" y1="130" x2="176" y2="130" stroke="#94A3B8" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <!-- Form nhập thông tin & chọn chế độ -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Họ và tên học sinh <span class="text-rose-500">*</span>
+              </label>
+              <input id="student-name" type="text" placeholder="Ví dụ: Nguyễn Văn An"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-base font-medium transition" />
+            </div>
+            <div>
+              <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Lớp <span class="text-rose-500">*</span>
+              </label>
+              <input id="student-class" type="text" placeholder="Ví dụ: 11D3"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-base font-medium transition" />
+            </div>
+          </div>
+
+          <!-- Chọn chế độ luyện tập -->
+          <div>
+            <span class="block text-sm font-bold text-slate-700 mb-2.5">Chọn chế độ làm bài:</span>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="cursor-pointer">
+                <input type="radio" name="quiz-mode" value="exam" checked class="peer sr-only" />
+                <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 transition h-full">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-display font-extrabold text-base text-emerald-800">Đề chuẩn Cuối HK I (45 phút)</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">10,0 điểm</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Gồm <strong>12 câu TN</strong> (3,0đ) + <strong>4 câu Đúng/Sai</strong> (16 ý = 4,0đ) + <strong>3 câu Tự luận</strong> (3,0đ) đúng cấu trúc đề kiểm tra chính thức.
+                  </p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="quiz-mode" value="full30" class="peer sr-only" />
+                <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-sky-500 peer-checked:bg-sky-50/70 transition h-full">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-display font-extrabold text-base text-sky-800">Luyện trọn bộ Ngân hàng 30 câu</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-bold">30 câu</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Bao gồm toàn bộ <strong>19 câu đề chuẩn + 11 câu Đúng/Sai tình huống mở rộng</strong> phủ đủ 3 mức độ Nhận biết – Thông hiểu – Vận dụng.
+                  </p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Thẻ tóm tắt kiến thức nhanh -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 text-center">
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <div class="font-display font-black text-lg sm:text-xl text-emerald-700">40%</div>
+              <div class="text-xs text-slate-600 font-medium">Nhận biết</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-sky-50 border border-sky-100">
+              <div class="font-display font-black text-lg sm:text-xl text-sky-700">30%</div>
+              <div class="text-xs text-slate-600 font-medium">Thông hiểu</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100">
+              <div class="font-display font-black text-lg sm:text-xl text-amber-700">30%</div>
+              <div class="text-xs text-slate-600 font-medium">Vận dụng</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="startQuiz()"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-display font-extrabold text-lg shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition btn-bounce">
+            <span>BẮT ĐẦU LÀM BÀI NGAY</span>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MÀN HÌNH 2: LÀM BÀI TƯƠNG TÁC                             -->
+    <!-- ========================================================= -->
+    <section id="screen-quiz" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Cột trái: Danh sách câu hỏi (8 cột trên desktop) -->
+        <div class="lg:col-span-8 space-y-6" id="questions-container">
+          <!-- Nội dung câu hỏi được render động bằng JS -->
+        </div>
+
+        <!-- Cột phải: Bảng điều hướng câu hỏi (4 cột trên desktop, sticky) -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div class="bg-white rounded-3xl p-5 card-shadow border border-emerald-100">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <p class="text-xs text-slate-500">Thí sinh</p>
+                <p id="sidebar-student-info" class="font-bold text-slate-800 text-sm sm:text-base">---</p>
+              </div>
+              <span id="sidebar-progress-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
+                0/19 đã làm
+              </span>
+            </div>
+
+            <!-- Chú thích màu trạng thái -->
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 mb-3">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Đã làm</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-400 inline-block"></span> Xem lại</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-slate-100 border border-slate-300 inline-block"></span> Chưa làm</span>
+            </div>
+
+            <!-- Lưới nút số câu hỏi -->
+            <div id="question-palette" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-72 overflow-y-auto pr-1">
+              <!-- Render tự động -->
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100">
+              <button type="button" onclick="confirmSubmitQuiz()"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-display font-extrabold text-base shadow-md transition btn-bounce">
+                NỘP BÀI &amp; XEM KẾT QUẢ
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MÀN HÌNH 3: KẾT QUẢ, CHẤM ĐIỂM & XEM LẠI LỜI GIẢI         -->
+    <!-- ========================================================= -->
+    <section id="screen-result" class="hidden space-y-6">
+      <!-- Bảng tổng kết điểm -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-emerald-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-100 pb-6">
+          <div>
+            <span id="result-badge-rank" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">
+              HOÀN THÀNH BÀI ÔN TẬP
+            </span>
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800" id="result-student-title">
+              Kết quả của học sinh
+            </h2>
+            <p class="text-sm text-slate-500 mt-1" id="result-meta-info">Thời gian làm bài: 00:00</p>
+          </div>
+
+          <!-- Ô Tổng điểm nổi bật -->
+          <div class="flex items-center gap-4 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 px-6 py-4 rounded-3xl">
+            <div class="text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tổng điểm</div>
+              <div class="font-display font-black text-4xl sm:text-5xl text-emerald-600" id="result-total-score">0,00</div>
+              <div class="text-xs text-slate-500 font-semibold">Thang điểm 10,0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chi tiết điểm từng phần -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-500 uppercase">Phần I • Trắc nghiệm (12 câu)</div>
+            <div class="font-display font-extrabold text-2xl text-slate-800 mt-1" id="result-part1-score">0,00 / 3,00 đ</div>
+            <div class="text-xs text-slate-500 mt-0.5" id="result-part1-detail">Đúng 0/12 câu (0,25đ/câu)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-500 uppercase">Phần II • Đúng / Sai</div>
+            <div class="font-display font-extrabold text-2xl text-slate-800 mt-1" id="result-part2-score">0,00 / 4,00 đ</div>
+            <div class="text-xs text-slate-500 mt-0.5" id="result-part2-detail">Chấm theo chuẩn 0,1 – 0,25 – 0,5 – 1,0đ</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+            <div class="text-xs font-bold text-amber-800 uppercase">Phần III • Tự luận (3 câu)</div>
+            <div class="font-display font-extrabold text-2xl text-amber-700 mt-1" id="result-part3-score">0,00 / 3,00 đ</div>
+            <div class="text-xs text-amber-700 mt-0.5">Đối chiếu đáp án &amp; chọn mức tự chấm bên dưới</div>
+          </div>
+        </div>
+
+        <!-- Thanh trạng thái gửi Google Sheet & các nút hành động -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-sky-50 border border-sky-200 rounded-2xl p-4">
+          <div class="flex items-center gap-2.5 text-sm">
+            <span id="sheet-sync-icon" class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="sheet-sync-message" class="font-medium text-slate-700">Đang kiểm tra cấu hình Google Sheet...</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="sendResultToGoogleSheet(true)"
+              class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm transition btn-bounce">
+              Gửi điểm lên Google Sheet
+            </button>
+            <button type="button" onclick="resetToStart()"
+              class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition btn-bounce">
+              Làm lại bài mới
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bộ lọc xem lại lời giải -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="font-display font-extrabold text-base text-slate-800">
+          Xem lại bài làm, lời giải chi tiết &amp; lưu ý lỗi sai:
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="review-filters">
+          <button type="button" data-filter="all" onclick="filterReview('all')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Tất cả</button>
+          <button type="button" data-filter="wrong" onclick="filterReview('wrong')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Câu chưa đúng</button>
+          <button type="button" data-filter="NB" onclick="filterReview('NB')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Nhận biết</button>
+          <button type="button" data-filter="TH" onclick="filterReview('TH')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Thông hiểu</button>
+          <button type="button" data-filter="VD" onclick="filterReview('VD')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Vận dụng</button>
+        </div>
+      </div>
+
+      <!-- Danh sách xem lại chi tiết -->
+      <div id="review-container" class="space-y-6">
+        <!-- Render động sau khi nộp bài -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU NGÂN HÀNG 30 CÂU HỎI ÔN TẬP CÔNG NGHỆ CHĂN NUÔI 11 (HK I)
+    // =========================================================================
+    const SVG_DIAGRAMS = {
+      circularAgri: `
+        <div class="my-3 p-3 bg-emerald-50/70 border border-emerald-200 rounded-2xl">
+          <p class="text-xs font-bold text-emerald-800 mb-2 text-center">Sơ đồ minh họa: Liên kết tuần hoàn Trồng trọt – Chăn nuôi</p>
+          <svg class="w-full max-w-md mx-auto h-28" viewBox="0 0 420 110" fill="none">
+            <rect x="15" y="25" width="130" height="60" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+            <text x="80" y="50" text-anchor="middle" fill="#14532D" font-size="12" font-weight="700">NGÀNH TRỒNG TRỌT</text>
+            <text x="80" y="68" text-anchor="middle" fill="#166534" font-size="10">(Ngô, lúa, cỏ, mía...)</text>
+
+            <rect x="275" y="25" width="130" height="60" rx="14" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+            <text x="340" y="50" text-anchor="middle" fill="#78350F" font-size="12" font-weight="700">NGÀNH CHĂN NUÔI</text>
+            <text x="340" y="68" text-anchor="middle" fill="#92400E" font-size="10">(Lợn, bò, gia cầm...)</text>
+
+            <path d="M150 38 Q210 12 270 38" stroke="#16A34A" stroke-width="2.2" fill="none" marker-end="url(#arrowG)"/>
+            <text x="210" y="18" text-anchor="middle" fill="#15803D" font-size="10" font-weight="700">Phụ phẩm (rơm, thân ngô, cám)</text>
+
+            <path d="M270 74 Q210 100 150 74" stroke="#D97706" stroke-width="2.2" fill="none" marker-end="url(#arrowY)"/>
+            <text x="210" y="102" text-anchor="middle" fill="#B45309" font-size="10" font-weight="700">Phân bón hữu cơ cải tạo đất</text>
+
+            <defs>
+              <marker id="arrowG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#16A34A"/></marker>
+              <marker id="arrowY" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#D97706"/></marker>
+            </defs>
+          </svg>
+        </div>
+      `,
+      crossbreeding: `
+        <div class="my-3 p-3 bg-sky-50/70 border border-sky-200 rounded-2xl">
+          <p class="text-xs font-bold text-sky-900 mb-2 text-center">Sơ đồ phân biệt Lai kinh tế và Lai cải tạo</p>
+          <svg class="w-full max-w-lg mx-auto h-32" viewBox="0 0 480 125" fill="none">
+            <rect x="10" y="10" width="215" height="105" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"/>
+            <text x="117" y="28" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="800">LAI KINH TẾ</text>
+            <text x="117" y="48" text-anchor="middle" fill="#334155" font-size="10">♀ Móng Cái × ♂ Landrace/Yorkshire</text>
+            <text x="117" y="66" text-anchor="middle" fill="#0284C7" font-size="10" font-weight="700">↓ Con lai F₁ (Ưu thế lai cao)</text>
+            <rect x="28" y="76" width="178" height="28" rx="8" fill="#E0F2FE"/>
+            <text x="117" y="94" text-anchor="middle" fill="#075985" font-size="10" font-weight="700">100% nuôi thương phẩm (không làm giống)</text>
+
+            <rect x="255" y="10" width="215" height="105" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+            <text x="362" y="28" text-anchor="middle" fill="#15803D" font-size="11" font-weight="800">LAI CẢI TẠO</text>
+            <text x="362" y="48" text-anchor="middle" fill="#334155" font-size="10">♀ Địa phương (Lai Sind) × ♂ Cao sản (HF)</text>
+            <text x="362" y="66" text-anchor="middle" fill="#16A34A" font-size="10" font-weight="700">↓ Giữ con lai cái phối tiếp nhiều đời</text>
+            <rect x="273" y="76" width="178" height="28" rx="8" fill="#DCFCE7"/>
+            <text x="362" y="94" text-anchor="middle" fill="#14532D" font-size="10" font-weight="700">Tạo đàn giống nâng cao năng suất</text>
+          </svg>
+        </div>
+      `,
+      silageProcess: `
+        <div class="my-3 p-3 bg-emerald-50/70 border border-emerald-200 rounded-2xl">
+          <p class="text-xs font-bold text-emerald-900 mb-2 text-center">Quy trình 4 bước ủ chua thức ăn thô xanh (Điều kiện yếm khí)</p>
+          <svg class="w-full max-w-xl mx-auto h-24" viewBox="0 0 520 90" fill="none">
+            <rect x="8" y="18" width="110" height="54" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+            <text x="63" y="40" text-anchor="middle" fill="#14532D" font-size="10" font-weight="800">1. Sơ chế</text>
+            <text x="63" y="56" text-anchor="middle" fill="#475569" font-size="9">Thái 3–5 cm, ẩm 60–70%</text>
+
+            <path d="M120 45 L136 45" stroke="#16A34A" stroke-width="2" marker-end="url(#arrS)"/>
+
+            <rect x="138" y="18" width="115" height="54" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+            <text x="195" y="40" text-anchor="middle" fill="#14532D" font-size="10" font-weight="800">2. Phối trộn</text>
+            <text x="195" y="56" text-anchor="middle" fill="#475569" font-size="9">Cám 5–10%, muối 0,5%</text>
+
+            <path d="M255 45 L271 45" stroke="#16A34A" stroke-width="2" marker-end="url(#arrS)"/>
+
+            <rect x="273" y="18" width="115" height="54" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+            <text x="330" y="40" text-anchor="middle" fill="#14532D" font-size="10" font-weight="800">3. Nén &amp; Đậy kín</text>
+            <text x="330" y="56" text-anchor="middle" fill="#475569" font-size="9">Đẩy khí, lên men lactic</text>
+
+            <path d="M390 45 L406 45" stroke="#16A34A" stroke-width="2" marker-end="url(#arrS)"/>
+
+            <rect x="408" y="18" width="104" height="54" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+            <text x="460" y="40" text-anchor="middle" fill="#14532D" font-size="10" font-weight="800">4. Sử dụng</text>
+            <text x="460" y="56" text-anchor="middle" fill="#166534" font-size="9">Sau 3–4 tuần (pH ~ 4)</text>
+
+            <defs>
+              <marker id="arrS" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#16A34A"/></marker>
+            </defs>
+          </svg>
+        </div>
+      `,
+      warehouseStorage: `
+        <div class="my-3 p-3 bg-amber-50/70 border border-amber-200 rounded-2xl">
+          <p class="text-xs font-bold text-amber-900 mb-2 text-center">Sơ đồ tiêu chuẩn kê xếp bao thức ăn hỗn hợp chống ẩm mốc</p>
+          <svg class="w-full max-w-md mx-auto h-28" viewBox="0 0 400 110" fill="none">
+            <!-- Tường & Sàn kho -->
+            <line x1="25" y1="15" x2="25" y2="95" stroke="#64748B" stroke-width="4"/>
+            <line x1="25" y1="95" x2="375" y2="95" stroke="#64748B" stroke-width="4"/>
+            <!-- Pallet kê cao -->
+            <rect x="85" y="78" width="210" height="14" rx="3" fill="#D97706"/>
+            <!-- Các bao cám -->
+            <rect x="95" y="54" width="90" height="22" rx="6" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+            <rect x="195" y="54" width="90" height="22" rx="6" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+            <rect x="105" y="30" width="80" height="22" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+            <rect x="195" y="30" width="80" height="22" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+            <text x="190" y="44" text-anchor="middle" fill="#78350F" font-size="10" font-weight="700">Bao thức ăn (FIFO)</text>
+            <!-- Khoảng cách -->
+            <path d="M28 65 L82 65" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <text x="55" y="58" text-anchor="middle" fill="#0369A1" font-size="9" font-weight="700">≥ 30–50 cm</text>
+            <text x="335" y="88" text-anchor="middle" fill="#0369A1" font-size="9" font-weight="700">Kệ cao ≥ 20–30 cm</text>
+          </svg>
+        </div>
+      `
+    };
+
+    // 12 Câu Trắc nghiệm nhiều lựa chọn (Phần I - Đề chuẩn & Ngân hàng)
+    const PART1_QUESTIONS = [
+      {
+        id: 'P1_Q1',
+        num: 1,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 1. Vai trò và triển vọng của chăn nuôi',
+        text: 'Vai trò nào sau đây của ngành chăn nuôi giúp tận dụng phụ phẩm của ngành trồng trọt và cung cấp phân bón hữu cơ cho cây trồng?',
+        diagram: SVG_DIAGRAMS.circularAgri,
+        options: [
+          'A. Cung cấp thực phẩm giàu dinh dưỡng cho con người.',
+          'B. Tạo mối liên kết bền vững trong sản xuất nông nghiệp tuần hoàn.',
+          'C. Cung cấp nguyên liệu cho công nghiệp chế biến dược phẩm và mỹ phẩm.',
+          'D. Tạo việc làm và tăng thu nhập xuất khẩu cho người lao động.'
+        ],
+        correct: 1,
+        explanation: 'Trong nông nghiệp tuần hoàn, chăn nuôi sử dụng phụ phẩm từ trồng trọt làm thức ăn, đồng thời tạo ra phân bón hữu cơ quay trở lại nuôi dưỡng cây trồng, tạo chu trình khép kín bền vững.',
+        mistake: 'Học sinh dễ chọn nhầm A hoặc D vì nhớ các vai trò phổ biến của chăn nuôi nhưng chưa gắn đúng từ khóa "tận dụng phụ phẩm" và "cung cấp phân bón hữu cơ cho cây trồng".'
+      },
+      {
+        id: 'P1_Q2',
+        num: 2,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 1. Vai trò và triển vọng của chăn nuôi',
+        text: 'Xu hướng phát triển nổi bật của ngành chăn nuôi hiện đại ở Việt Nam và trên thế giới hiện nay là gì?',
+        options: [
+          'A. Chăn nuôi trang trại quy mô lớn, ứng dụng công nghệ cao, tự động hóa và an toàn sinh học.',
+          'B. Duy trì chủ yếu hình thức chăn nuôi nông hộ nhỏ lẻ, tận dụng thức ăn dư thừa.',
+          'C. Mở rộng tối đa diện tích chăn thả tự nhiên, hạn chế sử dụng giống ngoại nhập.',
+          'D. Sử dụng kháng sinh liều cao thường xuyên trong thức ăn để phòng bệnh cho vật nuôi.'
+        ],
+        correct: 0,
+        explanation: 'Chăn nuôi hiện đại phát triển theo hướng trang trại tập trung quy mô lớn, ứng dụng công nghệ cao, tự động hóa và đảm bảo an toàn sinh học nhằm tăng năng suất, chất lượng và kiểm soát dịch bệnh.',
+        mistake: 'Dễ chọn nhầm C do nhầm lẫn "chăn nuôi bền vững" với "mở rộng chăn thả tự nhiên", hoặc chọn D vì không nắm rõ quy định hạn chế lạm dụng kháng sinh.'
+      },
+      {
+        id: 'P1_Q3',
+        num: 3,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 2. Vật nuôi và phương thức chăn nuôi',
+        text: 'Dựa vào mục đích sử dụng, nhóm vật nuôi nào sau đây thuộc nhóm vật nuôi chuyên dụng hướng trứng?',
+        options: [
+          'A. Gà Ri, gà Đông Tảo, vịt Bầu Bến.',
+          'B. Bò Holstein Friesian (HF), dê Saanen, lợn Yorkshire.',
+          'C. Gà Lương Phượng, lợn Landrace, bò Blanc-Bleu-Belge (BBB).',
+          'D. Gà Leghorn (Lơ-go), vịt Khaki Campbell, vịt Cỏ.'
+        ],
+        correct: 3,
+        explanation: 'Gà Leghorn và vịt Khaki Campbell là những giống chuyên hướng trứng nổi tiếng; vịt Cỏ cũng được nuôi phổ biến lấy trứng ở Việt Nam. Nhóm B thiên về sữa/thịt; nhóm C thiên về hướng thịt.',
+        mistake: 'Không ghi nhớ đặc điểm hướng sản xuất của từng giống nên dễ nhầm giống chuyên thịt/sữa với giống hướng trứng.'
+      },
+      {
+        id: 'P1_Q4',
+        num: 4,
+        part: 1,
+        level: 'TH',
+        topic: 'Bài 2. Vật nuôi và phương thức chăn nuôi',
+        text: 'So với phương thức chăn nuôi công nghiệp, phương thức chăn nuôi chăn thả tự do có nhược điểm lớn nhất là gì?',
+        options: [
+          'A. Chi phí đầu tư chuồng trại, trang thiết bị ban đầu quá cao.',
+          'B. Đòi hỏi người chăn nuôi phải có trình độ kĩ thuật tự động hóa phức tạp.',
+          'C. Năng suất thấp, khó kiểm soát dịch bệnh và dễ gây ô nhiễm môi trường.',
+          'D. Sản phẩm thịt, trứng thường không thơm ngon bằng nuôi nhốt hoàn toàn.'
+        ],
+        correct: 2,
+        explanation: 'Chăn thả tự do ít vốn đầu tư nhưng phụ thuộc vào tự nhiên, năng suất thấp, khó kiểm soát dịch bệnh và khó thu gom chất thải nên dễ gây ô nhiễm môi trường.',
+        mistake: 'Đọc lướt vế so sánh nên nhầm nhược điểm của "chăn nuôi công nghiệp" (vốn đầu tư lớn ở phương án A) sang "chăn thả tự do".'
+      },
+      {
+        id: 'P1_Q5',
+        num: 5,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 3. Khái niệm, vai trò của giống trong chăn nuôi',
+        text: 'Một quần thể vật nuôi cùng loài, cùng nguồn gốc, có ngoại hình và cấu trúc di truyền tương tự nhau, được hình thành, củng cố, phát triển bởi một vùng địa lí nhất định và do bàn tay con người tạo ra được gọi là',
+        options: [
+          'A. dòng vật nuôi.',
+          'B. giống vật nuôi.',
+          'C. loài vật nuôi.',
+          'D. đàn vật nuôi.'
+        ],
+        correct: 1,
+        explanation: 'Đây là khái niệm chuẩn về giống vật nuôi (quần thể cùng loài, chung nguồn gốc, ngoại hình và cấu trúc di truyền tương tự nhau, do con người tạo ra và di truyền ổn định đặc điểm cho thế hệ sau).',
+        mistake: 'Hay nhầm lẫn thuật ngữ "giống vật nuôi" với "dòng vật nuôi" hoặc "đàn vật nuôi".'
+      },
+      {
+        id: 'P1_Q6',
+        num: 6,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 4. Chọn giống vật nuôi',
+        text: 'Chỉ tiêu nào sau đây thuộc nhóm chỉ tiêu về khả năng sinh trưởng, phát dục dùng để chọn giống vật nuôi?',
+        options: [
+          'A. Màu sắc lông, da và cấu tạo khung xương.',
+          'B. Số con sơ sinh sống/lứa và khối lượng toàn ổ lúc cai sữa.',
+          'C. Sản lượng sữa/chu kì, tỉ lệ mỡ sữa và tỉ lệ protein sữa.',
+          'D. Khối lượng cơ thể qua các giai đoạn tuổi và tiêu tốn thức ăn/kg tăng khối lượng.'
+        ],
+        correct: 3,
+        explanation: 'Sinh trưởng, phát dục được đánh giá qua sự tăng khối lượng, kích thước cơ thể qua các giai đoạn tuổi và hiệu quả chuyển hóa (tiêu tốn thức ăn/kg tăng khối lượng). A là ngoại hình; B, C là khả năng sản xuất.',
+        mistake: 'Thường gộp chung các chỉ số cân nặng với năng suất sinh sản/tiết sữa thành nhóm "khả năng sản xuất".'
+      },
+      {
+        id: 'P1_Q7',
+        num: 7,
+        part: 1,
+        level: 'TH',
+        topic: 'Bài 4. Chọn giống vật nuôi',
+        text: 'Khi cần chọn lọc một số lượng lớn lợn hậu bị trong đàn thương phẩm một cách nhanh chóng, ít tốn kém và không yêu cầu theo dõi phả hệ, người chăn nuôi nên áp dụng phương pháp nào?',
+        options: [
+          'A. Chọn lọc cá thể dựa trên kiểm tra năng suất đời sau.',
+          'B. Chọn lọc hàng loạt dựa trên tiêu chuẩn ngoại hình và khối lượng.',
+          'C. Chọn lọc dựa trên các chỉ thị phân tử và bản đồ gen.',
+          'D. Chọn lọc gia đình kết hợp giao phối cận huyết qua nhiều đời.'
+        ],
+        correct: 1,
+        explanation: 'Chọn lọc hàng loạt dựa vào kiểu hình và các chỉ tiêu năng suất cơ bản trên số lượng lớn cá thể, thực hiện nhanh, ít tốn kém, phù hợp điều kiện sản xuất đại trà không cần theo dõi phả hệ.',
+        mistake: 'Thấy cụm từ "lợn hậu bị làm giống" nên chọn nhầm A (chọn lọc cá thể) mà bỏ qua điều kiện "số lượng lớn, nhanh chóng, ít tốn kém, không theo dõi phả hệ".'
+      },
+      {
+        id: 'P1_Q8',
+        num: 8,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 5. Nhân giống vật nuôi',
+        text: 'Mục đích chính của phương pháp nhân giống thuần chủng là gì?',
+        options: [
+          'A. Tạo ra ưu thế lai cao nhất ở đời con F<sub>1</sub> để nuôi thương phẩm.',
+          'B. Tạo ra giống mới mang đặc điểm tốt của hai hay nhiều giống ban đầu.',
+          'C. Duy trì và củng cố các đặc tính di truyền quý của giống hiện có.',
+          'D. Cải tạo nhanh chóng năng suất của giống địa phương bằng giống cao sản.'
+        ],
+        correct: 2,
+        explanation: 'Nhân giống thuần chủng (cho giao phối đực và cái cùng một giống thuần) nhằm thiết lập, duy trì và củng cố các đặc tính di truyền ổn định quý của giống hiện có.',
+        mistake: 'Dễ nhầm mục đích của nhân giống thuần chủng với các phương pháp lai giống (A là lai kinh tế, D là lai cải tạo).'
+      },
+      {
+        id: 'P1_Q9',
+        num: 9,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 6. Dinh dưỡng và thức ăn chăn nuôi',
+        text: 'Nhu cầu dinh dưỡng giúp vật nuôi duy trì thân nhiệt, hoạt động hô hấp, tuần hoàn, bài tiết và tái tạo tế bào mà không tăng khối lượng hay tạo sản phẩm được gọi là',
+        options: [
+          'A. nhu cầu sản xuất.',
+          'B. nhu cầu tăng trưởng.',
+          'C. nhu cầu duy trì.',
+          'D. nhu cầu sinh sản.'
+        ],
+        correct: 2,
+        explanation: 'Nhu cầu duy trì là lượng chất dinh dưỡng tối thiểu để vật nuôi tồn tại, giữ ổn định thân nhiệt và hoạt động sinh lí trong trạng thái không tăng/giảm khối lượng và không tạo sản phẩm.',
+        mistake: 'Nhầm lẫn giữa "nhu cầu duy trì" và "nhu cầu tăng trưởng" (thuộc nhóm nhu cầu sản xuất).'
+      },
+      {
+        id: 'P1_Q10',
+        num: 10,
+        part: 1,
+        level: 'TH',
+        topic: 'Bài 6. Dinh dưỡng và thức ăn chăn nuôi',
+        text: 'Trong khẩu phần ăn của lợn nái đang nuôi con và bò sữa đang tiết sữa, nếu thiếu hụt nghiêm trọng nhóm chất khoáng nào sẽ dễ dẫn đến hiện tượng bại liệt sau sinh?',
+        options: [
+          'A. Sắt (Fe) và Đồng (Cu).',
+          'B. Kẽm (Zn) và Mangan (Mn).',
+          'C. Iốt (I) và Selen (Se).',
+          'D. Canxi (Ca) và Photpho (P).'
+        ],
+        correct: 3,
+        explanation: 'Vật nuôi cái giai đoạn tiết sữa huy động lượng lớn khoáng đa lượng Ca và P vào sữa; thiếu hụt nghiêm trọng Ca, P gây hạ canxi huyết, rối loạn xương – cơ dẫn đến bại liệt sau sinh.',
+        mistake: 'Thường nhầm sang Fe và Cu (liên quan đến thiếu máu ở lợn con) thay vì Ca và P.'
+      },
+      {
+        id: 'P1_Q11',
+        num: 11,
+        part: 1,
+        level: 'NB',
+        topic: 'Bài 7. Thức ăn và nhu cầu dinh dưỡng của vật nuôi',
+        text: 'Loại thức ăn nào sau đây thuộc nhóm thức ăn giàu năng lượng (chứa hàm lượng tinh bột hoặc chất béo cao, xơ thô thấp)?',
+        options: [
+          'A. Hạt ngô, thóc, sắn (khoai mì), cám gạo.',
+          'B. Khô dầu đậu tương, bột cá, bột thịt xương.',
+          'C. Rơm lúa, cỏ voi, thân cây ngô sau thu hoạch.',
+          'D. Premix khoáng, premix vitamin, bột vỏ sò.'
+        ],
+        correct: 0,
+        explanation: 'Hạt ngũ cốc (ngô, thóc), củ (sắn) và cám gạo chứa hàm lượng carbohydrate (tinh bột) cao, xơ thô thấp nên thuộc nhóm thức ăn giàu năng lượng. B là giàu protein; C là thô xanh/xơ; D là bổ sung.',
+        mistake: 'Hay xếp nhầm cám gạo sang thức ăn thô hoặc sắn sang thức ăn thô xanh.'
+      },
+      {
+        id: 'P1_Q12',
+        num: 12,
+        part: 1,
+        level: 'TH',
+        topic: 'Bài 8. Sản xuất và chế biến thức ăn chăn nuôi',
+        text: 'Trong quy trình chế biến thức ăn giàu tinh bột (như hạt ngô, sắn) cho lợn, vì sao cần phải nghiền nhỏ nguyên liệu trước khi phối trộn?',
+        options: [
+          'A. Làm tăng diện tích tiếp xúc với dịch tiêu hóa, giúp vật nuôi tiêu hóa và hấp thu tốt hơn.',
+          'B. Tiêu diệt hoàn toàn các loại vi sinh vật gây bệnh và độc tố nấm mốc có trong nguyên liệu.',
+          'C. Biến đổi toàn bộ tinh bột thành protein thô để nâng cao giá trị dinh dưỡng của khẩu phần.',
+          'D. Giúp thức ăn có độ ẩm cao hơn, thuận lợi cho việc bảo quản dài ngày trong kho kín.'
+        ],
+        correct: 0,
+        explanation: 'Nghiền nhỏ làm giảm kích thước hạt nguyên liệu, giúp phối trộn đồng đều và tăng diện tích tiếp xúc với enzyme/dịch tiêu hóa, từ đó nâng cao tỉ lệ tiêu hóa và hấp thu.',
+        mistake: 'Chọn nhầm B hoặc D do ngộ nhận nghiền nhỏ làm diệt khuẩn hoặc tăng độ ẩm để bảo quản.'
+      }
+    ];
+
+    // 4 Câu Trắc nghiệm Đúng/Sai chính thức (Phần II = 16 ý)
+    const PART2_EXAM_QUESTIONS = [
+      {
+        id: 'P2_Q1',
+        num: 1,
+        part: 2,
+        level: 'VD',
+        topic: 'Bài 2 & Bài 4. Phương thức chăn nuôi và Chọn giống',
+        stem: 'Một trang trại chăn nuôi lợn quy mô 500 nái áp dụng phương thức nuôi nhốt công nghiệp khép kín kết hợp quy trình chọn lọc giống chặt chẽ để cung cấp lợn hậu bị cho các hộ chăn nuôi trong vùng. Khi đánh giá về mô hình này, các nhận định sau đây là đúng hay sai?',
+        items: [
+          { key: 'a', level: 'NB', text: 'Phương thức nuôi nhốt công nghiệp giúp kiểm soát tốt tiểu khí hậu chuồng nuôi, dịch bệnh và nâng cao năng suất lao động.', answer: true },
+          { key: 'b', level: 'NB', text: 'Áp dụng phương thức nuôi nhốt công nghiệp đòi hỏi chi phí đầu tư chuồng trại, trang thiết bị ban đầu thấp và dễ tận dụng thức ăn tự nhiên.', answer: false },
+          { key: 'c', level: 'NB', text: 'Khi chọn lọc lợn hậu bị làm giống, các chỉ tiêu cơ bản cần đánh giá gồm ngoại hình, thể chất, khả năng sinh trưởng, phát dục và năng suất sinh sản.', answer: true },
+          { key: 'd', level: 'TH', text: 'Kết hợp chọn lọc cá thể dựa trên kiểm tra năng suất bản thân và năng suất đời sau giúp nâng cao độ chính xác của công tác chọn giống.', answer: true }
+        ],
+        explanation: '• Ý a) Đúng: Nuôi nhốt công nghiệp tập trung, khép kín giúp kiểm soát tốt tiểu khí hậu, dịch bệnh và cơ giới hóa nâng cao năng suất lao động.\n• Ý b) Sai: Nuôi nhốt công nghiệp đòi hỏi vốn đầu tư ban đầu lớn cho chuồng trại, thiết bị hiện đại và chủ yếu dùng thức ăn công nghiệp chứ không tận dụng thức ăn tự nhiên.\n• Ý c) Đúng: Đánh giá đầy đủ ngoại hình, thể chất, sinh trưởng – phát dục và năng suất sinh sản là các chỉ tiêu cơ bản khi chọn giống.\n• Ý d) Đúng: Kiểm tra năng suất bản thân kết hợp kiểm tra đời sau giúp đánh giá cả kiểu hình lẫn khả năng di truyền cho thế hệ sau.',
+        mistake: 'Học sinh hay đọc nhanh ý b) và bỏ qua chữ "thấp" hoặc nhầm đặc điểm tận dụng thức ăn tự nhiên của phương thức chăn thả.'
+      },
+      {
+        id: 'P2_Q2',
+        num: 2,
+        part: 2,
+        level: 'VD',
+        topic: 'Bài 6. Dinh dưỡng và thức ăn chăn nuôi',
+        stem: 'Thức ăn chăn nuôi cung cấp năng lượng và các chất dinh dưỡng cần thiết cho mọi hoạt động sống và tạo ra sản phẩm của vật nuôi. Tuy nhiên, nhu cầu dinh dưỡng thay đổi tùy theo loài, lứa tuổi, giai đoạn sinh lí và mục đích sản xuất. Xét các phát biểu về dinh dưỡng và thức ăn chăn nuôi sau đây:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Nước là thành phần thiết yếu tham gia vào quá trình trao đổi chất, điều hòa thân nhiệt và vận chuyển chất dinh dưỡng trong cơ thể vật nuôi.', answer: true },
+          { key: 'b', level: 'NB', text: 'Protein trong thức ăn có thể được thay thế hoàn toàn bằng gluxit và lipit nếu khẩu phần ăn cung cấp đủ năng lượng trao đổi.', answer: false },
+          { key: 'c', level: 'TH', text: 'Nhu cầu dinh dưỡng của bò sữa đang cho sữa cao hơn đáng kể so với bò cái cạn sữa cùng khối lượng do phải tổng hợp các thành phần của sữa.', answer: true },
+          { key: 'd', level: 'VD', text: 'Một đàn gà thịt giai đoạn vỗ béo xuất hiện triệu chứng chậm lớn, còi cọc, xù lông và mổ cắn nhau; nguyên nhân thường do khẩu phần ăn thiếu protein và mất cân đối axit amin thiết yếu.', answer: true }
+        ],
+        explanation: '• Ý a) Đúng: Nước giữ vai trò dung môi hòa tan, vận chuyển chất dinh dưỡng, tham gia trao đổi chất và điều hòa thân nhiệt.\n• Ý b) Sai: Gluxit và lipit không chứa nitơ nên không thể thay thế hoàn toàn vai trò cấu tạo mô, enzyme, hormone của protein và các axit amin thiết yếu.\n• Ý c) Đúng: Bò đang tiết sữa có nhu cầu sản xuất rất cao để tổng hợp sữa.\n• Ý d) Đúng: Gà thịt giai đoạn vỗ béo thiếu protein hoặc mất cân đối axit amin thiết yếu sẽ chậm lớn, xù lông và dễ phát sinh tập tính mổ cắn nhau.',
+        mistake: 'Ở ý b), học sinh dễ bị đánh lừa bởi cụm từ "cung cấp đủ năng lượng trao đổi" mà quên mất tính không thể thay thế của protein.'
+      },
+      {
+        id: 'P2_Q3',
+        num: 3,
+        part: 2,
+        level: 'VD',
+        topic: 'Bài 7. Thức ăn và nhu cầu dinh dưỡng của vật nuôi',
+        stem: 'Ở nước ta, thức ăn chăn nuôi được phân thành nhiều nhóm dựa trên thành phần dinh dưỡng đặc trưng. Việc xây dựng tiêu chuẩn ăn và phối hợp khẩu phần ăn hợp lí quyết định trực tiếp đến hiệu quả kinh tế của trang trại. Hãy xác định tính đúng/sai của các nhận định sau:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Nhóm thức ăn giàu protein bao gồm các loại có hàm lượng protein thô lớn hơn 20% như khô dầu đậu tương, bột cá, bột tôm, bã đậu.', answer: true },
+          { key: 'b', level: 'NB', text: 'Khẩu phần ăn là tiêu chuẩn ăn đã được cụ thể hóa bằng các loại thức ăn xác định với tỉ lệ và khối lượng cụ thể cho vật nuôi trong một ngày đêm.', answer: true },
+          { key: 'c', level: 'TH', text: 'Khi phối hợp khẩu phần ăn cho vật nuôi, chỉ cần đảm bảo đủ tổng năng lượng trao đổi mà không cần quan tâm đến tỉ lệ xơ thô và sự cân đối khoáng, vitamin.', answer: false },
+          { key: 'd', level: 'VD', text: 'Với đàn lợn thịt giai đoạn từ 30 đến 60 kg tại một nông hộ có sẵn ngô hạt, cám gạo và khô dầu đậu tương, người chăn nuôi cần bổ sung thêm premix khoáng - vitamin để khẩu phần cân đối dinh dưỡng.', answer: true }
+        ],
+        explanation: '• Ý a) Đúng: Nhóm thức ăn giàu protein có hàm lượng protein thô > 20% (khô dầu đậu tương, bột cá, bột tôm, bã đậu...).\n• Ý b) Đúng: Đây là khái niệm chuẩn của khẩu phần ăn trong một ngày đêm.\n• Ý c) Sai: Phối hợp khẩu phần ăn phải đảm bảo cân đối đầy đủ năng lượng, protein, khoáng, vitamin và tỉ lệ xơ thô phù hợp đặc điểm sinh lí từng loài.\n• Ý d) Đúng: Ngô, cám gạo (giàu năng lượng) và khô dầu đậu tương (giàu protein) vẫn cần bổ sung premix khoáng – vitamin để cân đối vi chất.',
+        mistake: 'Ở ý d), nhiều bạn nghĩ có ngô, cám và khô dầu đậu tương đã đủ dinh dưỡng nên chọn Sai, quên mất vai trò của premix khoáng – vitamin.'
+      },
+      {
+        id: 'P2_Q4',
+        num: 4,
+        part: 2,
+        level: 'VD',
+        topic: 'Bài 8. Sản xuất và chế biến thức ăn chăn nuôi',
+        stem: 'Để nâng cao tỉ lệ tiêu hóa, khử chất kháng dinh dưỡng và tận dụng nguồn phụ phẩm nông nghiệp dồi dào, nhiều cơ sở chăn nuôi và nhà máy đã áp dụng các công nghệ sản xuất, chế biến thức ăn hiện đại. Đánh giá các nhận định sau về sản xuất và chế biến thức ăn chăn nuôi:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Quy trình sản xuất thức ăn hỗn hợp hoàn chỉnh gồm các bước cơ bản: tiếp nhận và làm sạch nguyên liệu → nghiền nhỏ → định lượng và phối trộn → ép viên (hoặc đóng bao) → bảo quản.', answer: true },
+          { key: 'b', level: 'TH', text: 'Phương pháp kiềm hóa rơm rạ bằng vôi hoặc urê giúp phá vỡ liên kết lignin - xenlulozơ, làm mềm rơm và tăng hàm lượng nitơ phi protein cho gia súc nhai lại.', answer: true },
+          { key: 'c', level: 'VD', text: 'Hạt đậu tương sống chứa chất ức chế enzyme trypsin nên cần phải rang chín hoặc ép đùn ở nhiệt độ thích hợp trước khi phối trộn cho lợn con ăn.', answer: true },
+          { key: 'd', level: 'VD', text: 'Vào mùa thu hoạch rộ, một hộ chăn nuôi bò sữa có lượng lớn thân cây ngô tươi dư thừa nhưng lại chọn cách phơi khô hoàn toàn ngoài nắng gắt trong nhiều ngày thay vì ủ chua trong hố ủ yếm khí để giữ tối đa hàm lượng carotene và độ ngon miệng.', answer: false }
+        ],
+        explanation: '• Ý a) Đúng: Đúng trình tự dây chuyền sản xuất thức ăn hỗn hợp hoàn chỉnh.\n• Ý b) Đúng: Xử lí kiềm (vôi, urê) phá vỡ liên kết lignin – xenlulozơ làm mềm xơ, đồng thời urê bổ sung nguồn nitơ phi protein cho vi sinh vật dạ cỏ ở gia súc nhai lại.\n• Ý c) Đúng: Gia nhiệt thích hợp (rang chín, ép đùn) phá hủy chất ức chế trypsin trong đậu tương sống.\n• Ý d) Sai: Phơi nắng gắt kéo dài làm thất thoát lớn carotene và giảm độ ngon miệng; muốn giữ tối đa carotene, độ ẩm và độ ngon miệng phải áp dụng phương pháp ủ chua yếm khí.',
+        mistake: 'Ở ý d), học sinh hay bị vế sau "để giữ tối đa hàm lượng carotene và độ ngon miệng" đánh lừa mà không để ý hành động sai ở vế trước là "phơi khô hoàn toàn ngoài nắng gắt".'
+      }
+    ];
+
+    // 3 Câu Tự luận (Phần III = 3,0 điểm)
+    const PART3_QUESTIONS = [
+      {
+        id: 'P3_Q1',
+        num: 1,
+        part: 3,
+        level: 'TH',
+        topic: 'Bài 5. Nhân giống vật nuôi',
+        text: 'So sánh phương pháp lai kinh tế và lai cải tạo về mục đích và đặc điểm sử dụng con lai. Cho ví dụ minh họa cho mỗi phương pháp trong thực tiễn chăn nuôi ở nước ta.',
+        diagram: SVG_DIAGRAMS.crossbreeding,
+        rubric: [
+          { points: 0.25, label: 'Mục đích: Lai kinh tế tạo con lai có ưu thế lai cao (sức sống, sinh trưởng nhanh, năng suất/chất lượng vượt trội) để nuôi thương phẩm; Lai cải tạo dùng giống cao sản cải thiện căn bản giống địa phương nhưng vẫn giữ khả năng thích nghi.' },
+          { points: 0.25, label: 'Sử dụng con lai: Lai kinh tế dùng 100% con lai F₁ (hoặc đời cuối) nuôi thương phẩm, không làm giống; Lai cải tạo giữ lại con lai cái phối tiếp với đực giống cao sản (hoặc tự giao khi đạt tỉ lệ máu) để tạo đàn giống cải tiến.' },
+          { points: 0.25, label: 'Ví dụ lai kinh tế đúng (VD: Lợn nái Móng Cái × lợn đực Landrace/Yorkshire tạo F₁ nuôi thịt; bò cái Vàng × bò đực BBB nuôi thịt).' },
+          { points: 0.25, label: 'Ví dụ lai cải tạo đúng (VD: Dùng bò đực Holstein Friesian (HF) lai cải tạo đàn bò cái Lai Sind địa phương để tăng sản lượng sữa).' }
+        ],
+        mistake: 'Học sinh rất hay nhầm ngược đặc điểm sử dụng con lai: cho rằng lai kinh tế thì giữ F₁ làm giống, còn lai cải tạo thì bán hết con lai làm thương phẩm.'
+      },
+      {
+        id: 'P3_Q2',
+        num: 2,
+        part: 3,
+        level: 'VD',
+        topic: 'Bài 8. Sản xuất và chế biến thức ăn chăn nuôi',
+        text: 'Tại một địa phương trồng nhiều ngô và mía, sau mỗi vụ thu hoạch có lượng lớn thân lá ngô xanh và ngọn lá mía tươi dư thừa, trong khi vào mùa đông cỏ tự nhiên khan hiếm. Em hãy đề xuất quy trình kĩ thuật chế biến phù hợp để dự trữ nguồn thức ăn này cho đàn bò thịt và giải thích cơ sở khoa học của quy trình đó.',
+        diagram: SVG_DIAGRAMS.silageProcess,
+        rubric: [
+          { points: 0.50, label: 'Đề xuất đúng phương pháp Ủ chua thức ăn thô xanh và nêu đủ 4 bước: (1) Thu gom, làm sạch, thái ngắn 3–5 cm, phơi héo đạt độ ẩm 60–70%; (2) Phối trộn phụ gia (cám gạo/bột ngô 5–10%, rỉ mật 3–5%, muối ăn 0,5%); (3) Cho vào hố/túi ủ, nén chặt từng lớp đẩy hết không khí; (4) Đậy kín yếm khí, kiểm tra và dùng sau 3–4 tuần.' },
+          { points: 0.50, label: 'Giải thích cơ sở khoa học: Trong điều kiện yếm khí và có đường dễ tiêu, vi khuẩn lactic hoạt động mạnh chuyển hóa đường thành axit lactic làm giảm pH khối ủ xuống mức thấp (khoảng 3,8–4,2), ức chế vi khuẩn gây thối và nấm mốc, giữ mùi thơm chua dịu và tăng tỉ lệ tiêu hóa.' }
+        ],
+        mistake: 'Thiếu thao tác phơi héo giảm ẩm, nén chặt, đậy kín yếm khí hoặc quên giải thích vai trò của vi khuẩn lactic hạ pH khối ủ.'
+      },
+      {
+        id: 'P3_Q3',
+        num: 3,
+        part: 3,
+        level: 'VD',
+        topic: 'Bài 9. Bảo quản thức ăn chăn nuôi',
+        text: 'Vào mùa mưa ẩm ở miền Trung, một trang trại chăn nuôi gà thịt nhập 5 tấn thức ăn hỗn hợp dạng viên đóng bao để dự trữ. Sau 3 tuần, một số bao thức ăn xuất hiện hiện tượng vón cục, có mùi hôi mốc và biến đổi màu sắc. Hãy phân tích nguyên nhân dẫn đến hiện tượng trên và đề xuất 04 biện pháp kĩ thuật cụ thể giúp trang trại bảo quản thức ăn hỗn hợp an toàn, giữ nguyên chất lượng dinh dưỡng.',
+        diagram: SVG_DIAGRAMS.warehouseStorage,
+        rubric: [
+          { points: 0.50, label: 'Phân tích nguyên nhân: Thời tiết mưa ẩm (độ ẩm không khí cao) + kho bảo quản kém thông thoáng/ẩm ướt, bao bì hở hoặc kê sát nền/tường làm độ ẩm thức ăn tăng cao (> 13–14%), tạo điều kiện cho nấm mốc (Aspergillus flavus) và vi sinh vật phát triển gây vón cục, biến màu, giảm dinh dưỡng và sinh độc tố aflatoxin gây hại cho gà.' },
+          { points: 0.50, label: 'Đề xuất đủ 04 biện pháp kĩ thuật: (1) Kho khô ráo, thoáng mát, chống dột, chống ẩm, có thông gió/hút ẩm; (2) Kê bao trên kệ/pallet cách nền ≥ 20–30 cm và cách tường ≥ 30–50 cm; (3) Xếp gọn theo nguyên tắc nhập trước – xuất trước (FIFO), không chất quá cao gây vỡ viên, buộc kín bao đã mở; (4) Kiểm tra định kì độ ẩm kho, phòng trừ chuột, côn trùng, sâu mọt.' }
+        ],
+        mistake: 'Nêu biện pháp chung chung ("cất nơi khô ráo") mà thiếu số liệu khoảng cách kê kệ/pallet, nguyên tắc FIFO hoặc quên nhắc tới nấm mốc sinh độc tố aflatoxin.'
+      }
+    ];
+
+    // 11 Câu Đúng/Sai tình huống mở rộng (để chế độ Luyện trọn bộ đủ 30 câu ngân hàng)
+    const EXTRA_30_QUESTIONS = [
+      {
+        id: 'EX_Q20', num: 20, part: 2, level: 'NB',
+        topic: 'Bài 1 & Bài 2. Giới thiệu chung về chăn nuôi',
+        stem: 'Đánh giá tính Đúng/Sai của các nhận định tổng hợp về vai trò và phân loại vật nuôi sau đây:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Chăn nuôi cung cấp nguồn thực phẩm giàu protein như thịt, trứng, sữa và nguyên liệu cho công nghiệp chế biến.', answer: true },
+          { key: 'b', level: 'NB', text: 'Gà Hồ, gà Đông Tảo, lợn Móng Cái, cừu Phan Rang là các giống vật nuôi ngoại nhập của Việt Nam.', answer: false },
+          { key: 'c', level: 'NB', text: 'Trâu, bò, dê, cừu thuộc nhóm gia súc nhai lại (dạ dày 4 túi), có khả năng tiêu hóa tốt thức ăn giàu chất xơ.', answer: true },
+          { key: 'd', level: 'TH', text: 'Chăn nuôi bán công nghiệp kết hợp ưu điểm của nuôi nhốt có kiểm soát và vận động, kiếm ăn tự nhiên giúp nâng cao chất lượng sản phẩm.', answer: true }
+        ],
+        explanation: '• a) Đúng.\n• b) Sai: Gà Hồ, gà Đông Tảo, lợn Móng Cái, cừu Phan Rang đều là giống vật nuôi bản địa quý của Việt Nam.\n• c) Đúng.\n• d) Đúng.',
+        mistake: 'Nhầm lẫn giữa giống bản địa đặc sản của Việt Nam với giống nhập nội.'
+      },
+      {
+        id: 'EX_Q21', num: 21, part: 2, level: 'NB',
+        topic: 'Bài 3. Khái niệm, vai trò của giống trong chăn nuôi',
+        stem: 'Xét các điều kiện để công nhận một giống vật nuôi và vai trò của giống trong chăn nuôi:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Các cá thể trong cùng một giống phải có chung nguồn gốc, ngoại hình và năng suất tương tự nhau.', answer: true },
+          { key: 'b', level: 'NB', text: 'Một nhóm vật nuôi chỉ cần có vài chục cá thể trong một trang trại nhỏ là đủ điều kiện công nhận là giống vật nuôi quốc gia.', answer: false },
+          { key: 'c', level: 'NB', text: 'Giống vật nuôi phải có tính di truyền ổn định và được Hội đồng Giống Quốc gia công nhận.', answer: true },
+          { key: 'd', level: 'TH', text: 'Trong cùng điều kiện nuôi dưỡng và chăm sóc, giống là yếu tố quyết định đến năng suất và chất lượng sản phẩm chăn nuôi.', answer: true }
+        ],
+        explanation: '• a) Đúng.\n• b) Sai: Giống vật nuôi phải có số lượng đủ lớn và địa bàn phân bố rộng (ví dụ trâu bò ≥ 300 con, lợn ≥ 5.000 con, gia cầm ≥ 10.000 con).\n• c) Đúng.\n• d) Đúng.',
+        mistake: 'Quên điều kiện về quy mô số lượng cá thể đủ lớn và địa bàn phân bố rộng.'
+      },
+      {
+        id: 'EX_Q22', num: 22, part: 2, level: 'TH',
+        topic: 'Bài 4. Chọn giống vật nuôi',
+        stem: 'So sánh đặc điểm quá trình sinh trưởng, phát dục và hai phương pháp chọn giống vật nuôi:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Sinh trưởng là sự tăng lên về khối lượng, thể tích và kích thước của các cơ quan và toàn bộ cơ thể vật nuôi.', answer: true },
+          { key: 'b', level: 'NB', text: 'Phát dục là quá trình biến đổi về chất, hình thành và hoàn thiện chức năng của các cơ quan, bộ phận trong cơ thể.', answer: true },
+          { key: 'c', level: 'TH', text: 'Chọn lọc cá thể thường tiến hành ở các trung tâm giống qua 3 bước: chọn lọc tổ tiên, kiểm tra năng suất bản thân và kiểm tra đời sau.', answer: true },
+          { key: 'd', level: 'TH', text: 'Chọn lọc hàng loạt cho độ chính xác về kiểu gen cao hơn chọn lọc cá thể nhưng tốn rất nhiều thời gian và chi phí.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng.\n• d) Sai: Đặc điểm này thuộc về chọn lọc cá thể; chọn lọc hàng loạt đơn giản, nhanh, ít tốn kém nhưng độ chính xác không cao bằng chọn lọc cá thể.',
+        mistake: 'Đảo ngược ưu nhược điểm của chọn lọc hàng loạt và chọn lọc cá thể.'
+      },
+      {
+        id: 'EX_Q23', num: 23, part: 2, level: 'TH',
+        topic: 'Bài 5. Nhân giống vật nuôi',
+        stem: 'Xét các công thức và phương pháp nhân giống vật nuôi trong thực tiễn:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Lai kinh tế đơn giản chỉ có 2 giống tham gia, còn lai kinh tế phức tạp có từ 3 giống trở lên tham gia.', answer: true },
+          { key: 'b', level: 'TH', text: 'Lai xa là phương pháp cho giao phối giữa các cá thể thuộc hai loài khác nhau (ví dụ ngựa cái × lừa đực tạo con la), con lai thường bất thụ.', answer: true },
+          { key: 'c', level: 'TH', text: 'Nhân giống thuần chủng được áp dụng để bảo tồn các giống vật nuôi bản địa quý hiếm có nguy cơ mai một.', answer: true },
+          { key: 'd', level: 'VD', text: 'Trong công thức lai 3 giống lợn: ♀ Móng Cái × ♂ Yorkshire → F₁, sau đó ♀ F₁ × ♂ Landrace → F₂; con lai F₂ được giữ lại làm đàn nái nền thuần chủng.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng.\n• d) Sai: Đây là lai kinh tế phức tạp 3 giống, toàn bộ con lai F₂ dùng nuôi thương phẩm lấy thịt, không dùng làm giống thuần chủng.',
+        mistake: 'Nhầm con lai thương phẩm 3 giống thành đàn giống nền.'
+      },
+      {
+        id: 'EX_Q24', num: 24, part: 2, level: 'TH',
+        topic: 'Bài 6. Dinh dưỡng và thức ăn chăn nuôi',
+        stem: 'Đánh giá vai trò các nhóm chất dinh dưỡng trong thức ăn chăn nuôi:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Trong vật chất khô của thức ăn chăn nuôi gồm hai nhóm chính là chất hữu cơ (protein, lipid, carbohydrate, vitamin) và chất vô cơ (khoáng đa lượng, vi lượng).', answer: true },
+          { key: 'b', level: 'NB', text: 'Carbohydrate (tinh bột, đường) là nguồn cung cấp năng lượng chủ yếu cho các hoạt động sống của vật nuôi.', answer: true },
+          { key: 'c', level: 'TH', text: 'Khoáng vi lượng (Fe, Cu, Zn, Mn, Co...) chiếm tỉ lệ rất nhỏ (< 0,01% chất sống) nhưng là thành phần bắt buộc của nhiều enzyme xúc tác sinh hóa.', answer: true },
+          { key: 'd', level: 'VD', text: 'Vì khoáng vi lượng chỉ cần lượng rất nhỏ nên có thể bổ sung liều thật cao vào khẩu phần để vật nuôi lớn nhanh vượt bậc.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng.\n• d) Sai: Bổ sung khoáng vi lượng quá liều sẽ gây ngộ độc và rối loạn chuyển hóa cho vật nuôi.',
+        mistake: 'Suy luận sai rằng bổ sung càng nhiều khoáng/vitamin thì vật nuôi càng lớn nhanh.'
+      },
+      {
+        id: 'EX_Q25', num: 25, part: 2, level: 'VD',
+        topic: 'Bài 7. Thức ăn và nhu cầu dinh dưỡng của vật nuôi',
+        stem: 'Xét các nguyên tắc lập khẩu phần ăn và cách tính lượng thức ăn trong chăn nuôi:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Tiêu chuẩn ăn là mức ăn cần cung cấp cho một vật nuôi trong một ngày đêm để đáp ứng nhu cầu duy trì và sản xuất.', answer: true },
+          { key: 'b', level: 'TH', text: 'Lập khẩu phần ăn cần đảm bảo đồng thời tính khoa học (đúng tiêu chuẩn, hợp sinh lí, hợp khẩu vị) và tính kinh tế (tận dụng nguyên liệu địa phương).', answer: true },
+          { key: 'c', level: 'VD', text: 'Với lợn thịt giai đoạn từ 31 kg đến 60 kg (mức ăn khoảng 4% khối lượng cơ thể/ngày), một con lợn nặng 50 kg cần khoảng 2,0 kg thức ăn/ngày.', answer: true },
+          { key: 'd', level: 'VD', text: 'Khẩu phần ăn của lợn con mới cai sữa cần tỉ lệ chất xơ thô thật cao (trên 25%) để kích thích tiêu hóa.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng: 4% × 50 kg = 2,0 kg/ngày.\n• d) Sai: Lợn là gia súc dạ dày đơn, đặc biệt lợn con hệ tiêu hóa chưa hoàn thiện nên không tiêu hóa được nhiều xơ thô.',
+        mistake: 'Quên đặc điểm hệ tiêu hóa dạ dày đơn của lợn so với gia súc nhai lại.'
+      },
+      {
+        id: 'EX_Q26', num: 26, part: 2, level: 'TH',
+        topic: 'Bài 8. Sản xuất và chế biến thức ăn chăn nuôi',
+        stem: 'Xét các phương pháp chế biến thức ăn chăn nuôi (vật lí, hóa học, sinh học):',
+        items: [
+          { key: 'a', level: 'NB', text: 'Cắt ngắn cỏ xanh, thân cây ngô (khoảng 3–5 cm cho trâu, bò) giúp vật nuôi dễ ăn, giảm rơi vãi và thuận tiện khi phối trộn, ủ chua.', answer: true },
+          { key: 'b', level: 'TH', text: 'Nấu chín củ sắn tươi giúp khử độc tố cyanhydric acid (HCN), nâng cao độ an toàn cho vật nuôi.', answer: true },
+          { key: 'c', level: 'TH', text: 'Đường hóa thức ăn là quá trình thủy phân tinh bột thành đường đơn nhờ enzyme ở nhiệt độ thích hợp giúp tiêu hóa dễ hơn.', answer: true },
+          { key: 'd', level: 'VD', text: 'Có thể dùng dung dịch urê nồng độ cao trộn trực tiếp cho gà đẻ và lợn con ăn để thay thế hoàn toàn bột cá và khô dầu đậu tương.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng.\n• d) Sai: Urê chỉ dùng với liều lượng kiểm soát cho gia súc nhai lại (trâu, bò, dê, cừu); gia cầm và lợn (dạ dày đơn) ăn urê sẽ bị ngộ độc chết.',
+        mistake: 'Nhầm đối tượng sử dụng urê (chỉ dùng cho gia súc nhai lại).'
+      },
+      {
+        id: 'EX_Q27', num: 27, part: 2, level: 'VD',
+        topic: 'Bài 8. Công nghệ cao trong chế biến thức ăn chăn nuôi',
+        stem: 'Đánh giá về ứng dụng công nghệ vi sinh và dây chuyền tự động trong chế biến thức ăn:',
+        items: [
+          { key: 'a', level: 'TH', text: 'Ứng dụng chủng vi sinh vật có lợi lên men thức ăn giàu tinh bột, nghèo protein (ngô, sắn, khoai) giúp tăng hàm lượng protein và mùi thơm đặc trưng.', answer: true },
+          { key: 'b', level: 'TH', text: 'Trong sản xuất thức ăn hỗn hợp dạng viên, công đoạn phun hơi nước nóng giúp hồ hóa tinh bột và tạo độ ẩm thích hợp để ép viên.', answer: true },
+          { key: 'c', level: 'VD', text: 'Sau khi ép viên nóng ẩm, viên thức ăn cần được hạ nhiệt độ và sấy khô trước khi đóng bao để tránh hấp hơi và nấm mốc.', answer: true },
+          { key: 'd', level: 'VD', text: 'Dây chuyền sản xuất thức ăn tự động giúp định lượng chính xác từng nguyên liệu vi lượng nhưng không thể kiểm soát khối lượng đóng bao.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng.\n• d) Sai: Hệ thống đóng bao tự động có thiết bị định lượng cân chính xác khối lượng từng bao.',
+        mistake: 'Bỏ sót bước làm nguội và sấy khô sau ép viên trong quy trình sản xuất thức ăn dạng viên.'
+      },
+      {
+        id: 'EX_Q28', num: 28, part: 2, level: 'TH',
+        topic: 'Bài 9. Bảo quản thức ăn chăn nuôi',
+        stem: 'Xét các phương pháp bảo quản thức ăn truyền thống và hiện đại:',
+        items: [
+          { key: 'a', level: 'NB', text: 'Bảo quản thức ăn chăn nuôi nhằm làm chậm quá trình oxi hóa lipid, ngăn chặn vi khuẩn, nấm mốc, sâu mọt và loài gặm nhấm phá hoại.', answer: true },
+          { key: 'b', level: 'TH', text: 'Phương pháp làm khô đưa lượng nước trong thức ăn xuống còn khoảng 10–15% để kìm hãm enzyme thực vật và vi sinh vật phân hủy.', answer: true },
+          { key: 'c', level: 'TH', text: 'Kho silo có ưu điểm sức chứa lớn (> 1.000 tấn), tự động hóa nhập – xuất và ngăn chặn động vật gây hại nhưng chi phí đầu tư ban đầu cao.', answer: true },
+          { key: 'd', level: 'VD', text: 'Khi bảo quản hạt ngũ cốc đổ rời trong kho, nên đổ trực tiếp lên nền xi măng trần và không cần đặt ống thông hơi.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng.\n• d) Sai: Sàn kho đổ rời phải lót bạt chống ẩm và đặt các ống thông hơi tại vị trí định sẵn để tránh hấp hơi nóng ẩm.',
+        mistake: 'Quên thông số độ ẩm an toàn khi làm khô thức ăn hạt/thô (10–15%).'
+      },
+      {
+        id: 'EX_Q29', num: 29, part: 2, level: 'VD',
+        topic: 'Bài 9. Bảo quản sinh học & Xử lí rơm rạ',
+        stem: 'Xét các kĩ thuật bảo quản thức ăn sử dụng chế phẩm sinh học và kiềm hóa:',
+        items: [
+          { key: 'a', level: 'TH', text: 'Bổ sung các enzyme cellulase, hemicellulase, amylase khi ủ chua giúp phân giải chất hữu cơ, hỗ trợ lên men khi nguyên liệu ít đường tan.', answer: true },
+          { key: 'b', level: 'TH', text: 'Các hợp chất sinh học kháng khuẩn như bacteriocin, nisin có thể trộn vào thức ăn để ức chế vi khuẩn, nấm gây hại và kéo dài thời gian bảo quản.', answer: true },
+          { key: 'c', level: 'VD', text: 'Trong quy trình bảo quản rơm bằng kiềm hóa và làm khô: ngâm rơm khô với nước vôi 1%, rửa sạch nước vôi rồi phơi/sấy khô để bảo quản.', answer: true },
+          { key: 'd', level: 'VD', text: 'Tất cả các loại độc tố nấm mốc (như aflatoxin) trong ngô mốc đều bị phá hủy hoàn toàn khi đem phơi nắng lại một buổi.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng.\n• c) Đúng.\n• d) Sai: Độc tố nấm mốc aflatoxin rất bền với nhiệt và ánh nắng, không bị phá hủy khi phơi nắng thông thường; phải phòng ngừa mốc ngay từ đầu.',
+        mistake: 'Cho rằng thức ăn đã bị mốc chỉ cần phơi nắng lại là dùng được an toàn.'
+      },
+      {
+        id: 'EX_Q30', num: 30, part: 2, level: 'VD',
+        topic: 'Tổng hợp Chủ đề 1 – 2 – 3 (Thực tiễn trang trại)',
+        stem: 'Một hộ chăn nuôi bò thịt vùng trung du có sẵn đồng cỏ trồng, rơm khô sau vụ gặt và một ít ngô hạt. Đánh giá các giải pháp kĩ thuật sau cho hộ chăn nuôi này:',
+        items: [
+          { key: 'a', level: 'TH', text: 'Có thể áp dụng phương thức chăn nuôi bán công nghiệp: kết hợp nuôi chuồng có bổ sung thức ăn tinh/khoáng với chăn thả trên đồng cỏ.', answer: true },
+          { key: 'b', level: 'VD', text: 'Để tăng tốc độ tăng trọng và tỉ lệ thịt xẻ cho đàn bò thịt thương phẩm, có thể cho bò cái Lai Sind phối giống với bò đực BBB (lai kinh tế).', answer: true },
+          { key: 'c', level: 'VD', text: 'Nguồn rơm khô dự trữ cho mùa đông nên được ủ với dung dịch urê trong túi/hố che kín để tăng độ mềm và hàm lượng đạm cho bò.', answer: true },
+          { key: 'd', level: 'VD', text: 'Để tiết kiệm chi phí, hộ chăn nuôi không cần bổ sung đá liếm khoáng hoặc muối ăn vì rơm khô đã cung cấp đủ toàn bộ khoáng chất.', answer: false }
+        ],
+        explanation: '• a) Đúng.\n• b) Đúng: Lai giữa bò cái Lai Sind với bò đực siêu thịt BBB tạo con lai F₁ hướng thịt có năng suất vượt trội.\n• c) Đúng: Ủ rơm với urê nâng cao giá trị dinh dưỡng và tỉ lệ tiêu hóa cho trâu, bò.\n• d) Sai: Rơm khô nghèo khoáng và vitamin, cần bổ sung đá liếm khoáng và muối ăn cho trâu, bò.',
+        mistake: 'Đánh giá thiếu nhu cầu khoáng bổ sung (đá liếm) ở trâu, bò ăn nhiều rơm rạ.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG & ÂM THANH (WEB AUDIO API)
+    // =========================================================================
+    let state = {
+      studentName: '',
+      className: '',
+      mode: 'exam', // 'exam' (19 câu lớn = 12 TN + 4 ĐS + 3 TL) hoặc 'full30' (30 câu)
+      questions: [],
+      answers: {},       // { questionId: number | {a: bool, b: bool, c: bool, d: bool} | string }
+      selfScores: {},    // { P3_Q1: 0..1 }
+      flagged: {},       // { questionId: true }
+      soundEnabled: true,
+      timerSeconds: 45 * 60,
+      elapsedSeconds: 0,
+      timerInterval: null,
+      submitted: false,
+      scores: { p1: 0, p2: 0, p3: 0, total: 0 },
+      gasUrl: localStorage.getItem('cn11_gas_url') || ''
+    };
+
+    // Hiệu ứng âm thanh bằng Web Audio API (không dùng URL ngoài)
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.12, volume = 0.12, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) { /* Bỏ qua nếu trình duyệt chặn audio */ }
+    }
+
+    function playClickSound() {
+      playTone(540, 'sine', 0.09, 0.1);
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 'triangle', 0.16, 0.14, 0);
+      playTone(659.25, 'triangle', 0.16, 0.14, 0.12);
+      playTone(783.99, 'triangle', 0.25, 0.16, 0.24);
+      playTone(1046.5, 'triangle', 0.35, 0.16, 0.38);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+      if (state.soundEnabled) playClickSound();
+      showToast(state.soundEnabled ? 'Đã bật hiệu ứng âm thanh' : 'Đã tắt âm thanh', 'info');
+    }
+
+    // Hệ thống Toast thông báo (thay thế alert)
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warn: 'bg-amber-500 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 3. QUẢN LÝ CẤU HÌNH GOOGLE SHEET (APPS SCRIPT)
+    // =========================================================================
+    function openSheetModal() {
+      const input = document.getElementById('gas-url-input');
+      input.value = state.gasUrl;
+      updateGasStatusLabel();
+      document.getElementById('sheet-modal').classList.remove('hidden');
+      document.getElementById('sheet-modal').classList.add('flex');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheet-modal').classList.add('hidden');
+      document.getElementById('sheet-modal').classList.remove('flex');
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('gas-url-input').value.trim();
+      if (val && !val.startsWith('https://script.google.com/')) {
+        showToast('Đường dẫn cần bắt đầu bằng https://script.google.com/...', 'warn');
+        return;
+      }
+      state.gasUrl = val;
+      localStorage.setItem('cn11_gas_url', val);
+      updateGasStatusLabel();
+      playClickSound();
+      showToast(val ? 'Đã lưu link Google Apps Script thành công!' : 'Đã xóa cấu hình link Google Sheet.', 'success');
+    }
+
+    function updateGasStatusLabel() {
+      const statusEl = document.getElementById('gas-status-text');
+      if (state.gasUrl) {
+        statusEl.innerHTML = `Trạng thái: <span class="font-bold text-emerald-700">Đã kết nối Web App (${state.gasUrl.slice(0, 42)}...)</span>`;
+      } else {
+        statusEl.innerHTML = `Trạng thái: <span class="font-semibold text-amber-700">Chưa cấu hình link (kết quả vẫn lưu tạm trên trình duyệt).</span>`;
+      }
+    }
+
+    function copyAppsScriptCode() {
+      const codeEl = document.getElementById('apps-script-code');
+      const textarea = document.createElement('textarea');
+      textarea.value = codeEl.textContent;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        playClickSound();
+        showToast('Đã sao chép mã Google Apps Script vào bộ nhớ tạm!', 'success');
+      } catch (err) {
+        showToast('Không thể tự động sao chép, bạn hãy bôi đen và nhấn Ctrl+C.', 'warn');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    async function sendResultToGoogleSheet(manualTrigger = false) {
+      const msgEl = document.getElementById('sheet-sync-message');
+      const iconEl = document.getElementById('sheet-sync-icon');
+
+      if (!state.gasUrl) {
+        iconEl.className = 'w-3 h-3 rounded-full bg-amber-500 shrink-0';
+        msgEl.textContent = 'Chưa dán link Google Apps Script (bấm nút "Google Sheet" góc trên để cấu hình).';
+        if (manualTrigger) openSheetModal();
+        return;
+      }
+
+      iconEl.className = 'w-3 h-3 rounded-full bg-sky-500 animate-ping shrink-0';
+      msgEl.textContent = 'Đang gửi kết quả lên Google Sheet...';
+
+      const payload = {
+        fullName: state.studentName,
+        className: state.className,
+        modeLabel: state.mode === 'exam' ? 'Đề chuẩn 45 phút (19 câu)' : 'Ngân hàng trọn bộ (30 câu)',
+        scorePart1: state.scores.p1.toFixed(2),
+        scorePart2: state.scores.p2.toFixed(2),
+        scorePart3: state.scores.p3.toFixed(2),
+        totalScore: state.scores.total.toFixed(2),
+        durationText: formatTime(state.elapsedSeconds)
+      };
+
+      try {
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        iconEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+        msgEl.textContent = `Đã gửi điểm (${state.scores.total.toFixed(2)} đ) của ${state.studentName} lên Google Sheet!`;
+        if (manualTrigger) showToast('Đã gửi dữ liệu lên Google Sheet!', 'success');
+      } catch (err) {
+        iconEl.className = 'w-3 h-3 rounded-full bg-rose-500 shrink-0';
+        msgEl.textContent = 'Lỗi kết nối mạng khi gửi Google Sheet. Hãy kiểm tra lại link /exec.';
+        if (manualTrigger) showToast('Gửi thất bại, vui lòng thử lại.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 4. KHỞI TẠO & RENDER BÀI LÀM
+    // =========================================================================
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatComma(num) {
+      return num.toFixed(2).replace('.', ',');
+    }
+
+    function getLevelBadge(level) {
+      if (level === 'NB') return '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">Nhận biết</span>';
+      if (level === 'TH') return '<span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold">Thông hiểu</span>';
+      return '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">Vận dụng</span>';
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById('student-name').value.trim();
+      const classInput = document.getElementById('student-class').value.trim();
+      if (!nameInput || !classInput) {
+        showToast('Vui lòng nhập đầy đủ Họ tên và Lớp trước khi bắt đầu!', 'warn');
+        if (!nameInput) document.getElementById('student-name').focus();
+        else document.getElementById('student-class').focus();
+        return;
+      }
+
+      state.studentName = nameInput;
+      state.className = classInput;
+      state.mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+      state.answers = {};
+      state.selfScores = { P3_Q1: 0, P3_Q2: 0, P3_Q3: 0 };
+      state.flagged = {};
+      state.submitted = false;
+      state.elapsedSeconds = 0;
+      state.timerSeconds = state.mode === 'exam' ? 45 * 60 : 60 * 60;
+
+      if (state.mode === 'exam') {
+        state.questions = [...PART1_QUESTIONS, ...PART2_EXAM_QUESTIONS, ...PART3_QUESTIONS];
+      } else {
+        state.questions = [...PART1_QUESTIONS, ...PART2_EXAM_QUESTIONS, ...PART3_QUESTIONS, ...EXTRA_30_QUESTIONS];
+      }
+
+      playClickSound();
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.remove('hidden');
+
+      const timerBox = document.getElementById('header-timer-box');
+      timerBox.classList.remove('hidden', 'bg-rose-100', 'border-rose-300', 'text-rose-700', 'timer-danger');
+      timerBox.classList.add('flex', 'bg-amber-50', 'border-amber-200', 'text-amber-800');
+      document.getElementById('timer-display').textContent = formatTime(state.timerSeconds);
+
+      document.getElementById('sidebar-student-info').textContent = `${state.studentName} • Lớp ${state.className}`;
+
+      renderQuestions();
+      renderPalette();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds--;
+        state.elapsedSeconds++;
+        const display = document.getElementById('timer-display');
+        const box = document.getElementById('header-timer-box');
+        display.textContent = formatTime(Math.max(0, state.timerSeconds));
+
+        if (state.timerSeconds <= 300 && state.timerSeconds > 0) {
+          box.classList.remove('bg-amber-50', 'border-amber-200', 'text-amber-800');
+          box.classList.add('bg-rose-100', 'border-rose-300', 'text-rose-700', 'timer-danger');
+        }
+
+        if (state.timerSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          showToast('Đã hết thời gian làm bài! Hệ thống tự động nộp bài.', 'warn');
+          submitQuiz();
+        }
+      }, 1000);
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      let html = '';
+      let currentSection = '';
+
+      state.questions.forEach((q, idx) => {
+        const displayIndex = idx + 1;
+
+        // Tiêu đề phân chia từng phần
+        if (q.part === 1 && currentSection !== 'P1') {
+          currentSection = 'P1';
+          html += `
+            <div class="bg-emerald-700 text-white px-5 py-3.5 rounded-2xl shadow-xs">
+              <h2 class="font-display font-extrabold text-base sm:text-lg">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (3,0 điểm)</h2>
+              <p class="text-xs text-emerald-100">Chọn một phương án đúng nhất cho mỗi câu hỏi (0,25 điểm/câu).</p>
+            </div>`;
+        } else if (q.part === 2 && q.id === 'P2_Q1' && currentSection !== 'P2') {
+          currentSection = 'P2';
+          html += `
+            <div class="bg-sky-700 text-white px-5 py-3.5 rounded-2xl shadow-xs">
+              <h2 class="font-display font-extrabold text-base sm:text-lg">PHẦN II. Trắc nghiệm Đúng / Sai tình huống (4,0 điểm)</h2>
+              <p class="text-xs text-sky-100">Trong mỗi ý a), b), c), d), chọn Đúng hoặc Sai (Đúng 1 ý: 0,1đ; 2 ý: 0,25đ; 3 ý: 0,5đ; 4 ý: 1,0đ).</p>
+            </div>`;
+        } else if (q.part === 3 && currentSection !== 'P3') {
+          currentSection = 'P3';
+          html += `
+            <div class="bg-amber-600 text-white px-5 py-3.5 rounded-2xl shadow-xs">
+              <h2 class="font-display font-extrabold text-base sm:text-lg">PHẦN III. Câu hỏi Tự luận vận dụng thực tiễn (3,0 điểm)</h2>
+              <p class="text-xs text-amber-100">Trình bày câu trả lời vào ô bên dưới; sau khi nộp bài sẽ có hướng dẫn chấm chi tiết từng ý.</p>
+            </div>`;
+        } else if (q.id === 'EX_Q20' && currentSection !== 'EX') {
+          currentSection = 'EX';
+          html += `
+            <div class="bg-indigo-700 text-white px-5 py-3.5 rounded-2xl shadow-xs">
+              <h2 class="font-display font-extrabold text-base sm:text-lg">PHẦN MỞ RỘNG. Luyện sâu Ngân hàng 30 câu (11 tình huống bổ sung)</h2>
+              <p class="text-xs text-indigo-100">Củng cố toàn diện kiến thức Bài 1 – Bài 9 trước kì thi.</p>
+            </div>`;
+        }
+
+        // Thẻ câu hỏi
+        html += `<article id="card-${q.id}" class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-slate-800 text-white font-display font-extrabold text-xs sm:text-sm">Câu ${displayIndex}</span>
+              ${getLevelBadge(q.level)}
+              <span class="text-xs text-slate-500 font-medium hidden sm:inline">${q.topic}</span>
+            </div>
+            <button type="button" onclick="toggleFlag('${q.id}')" id="flag-btn-${q.id}"
+              class="px-2.5 py-1 rounded-xl border border-slate-200 text-slate-500 hover:bg-amber-50 hover:text-amber-600 text-xs font-semibold flex items-center gap-1 transition">
+              <span>🚩 Đánh dấu</span>
+            </button>
+          </div>`;
+
+        if (q.part === 1) {
+          html += `<p class="font-semibold text-slate-800 text-sm sm:text-base leading-relaxed mb-3">${q.text}</p>`;
+          if (q.diagram) html += q.diagram;
+          html += `<div class="space-y-2.5">`;
+          q.options.forEach((opt, oIdx) => {
+            html += `
+              <label class="block cursor-pointer">
+                <input type="radio" name="${q.id}" value="${oIdx}" onchange="selectMcq('${q.id}', ${oIdx})" class="peer sr-only" />
+                <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/80 hover:border-emerald-300 text-sm sm:text-base text-slate-700 peer-checked:text-emerald-950 font-medium transition">
+                  ${opt}
+                </div>
+              </label>`;
+          });
+          html += `</div>`;
+        } else if (q.part === 2) {
+          html += `<p class="font-semibold text-slate-800 text-sm sm:text-base leading-relaxed mb-4">${q.stem}</p>`;
+          html += `<div class="space-y-3">`;
+          q.items.forEach(item => {
+            html += `
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-sm text-slate-800 leading-relaxed">
+                  <span class="font-extrabold text-sky-700 mr-1">${item.key})</span> ${item.text}
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="${q.id}_${item.key}" value="true" onchange="selectTf('${q.id}', '${item.key}', true)" class="peer sr-only" />
+                    <span class="inline-block px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs font-extrabold text-slate-600 peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white transition">Đúng</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="${q.id}_${item.key}" value="false" onchange="selectTf('${q.id}', '${item.key}', false)" class="peer sr-only" />
+                    <span class="inline-block px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs font-extrabold text-slate-600 peer-checked:border-rose-600 peer-checked:bg-rose-600 peer-checked:text-white transition">Sai</span>
+                  </label>
+                </div>
+              </div>`;
+          });
+          html += `</div>`;
+        } else if (q.part === 3) {
+          html += `<p class="font-semibold text-slate-800 text-sm sm:text-base leading-relaxed mb-3">${q.text}</p>`;
+          if (q.diagram) html += q.diagram;
+          html += `
+            <textarea rows="4" oninput="inputEssay('${q.id}', this.value)"
+              placeholder="Nhập câu trả lời của em tại đây (nêu rõ các ý chính, thông số kĩ thuật và giải thích)..."
+              class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none text-sm text-slate-800 leading-relaxed transition"></textarea>`;
+        }
+
+        html += `</article>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function selectMcq(qId, optIndex) {
+      state.answers[qId] = optIndex;
+      playClickSound();
+      renderPalette();
+    }
+
+    function selectTf(qId, key, val) {
+      if (!state.answers[qId]) state.answers[qId] = {};
+      state.answers[qId][key] = val;
+      playClickSound();
+      renderPalette();
+    }
+
+    function inputEssay(qId, text) {
+      state.answers[qId] = text;
+      renderPalette();
+    }
+
+    function toggleFlag(qId) {
+      state.flagged[qId] = !state.flagged[qId];
+      playClickSound();
+      const btn = document.getElementById(`flag-btn-${qId}`);
+      if (state.flagged[qId]) {
+        btn.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-800');
+      } else {
+        btn.classList.remove('bg-amber-100', 'border-amber-400', 'text-amber-800');
+      }
+      renderPalette();
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = state.answers[q.id];
+      if (q.part === 1) return typeof ans === 'number';
+      if (q.part === 2) return ans && ['a', 'b', 'c', 'd'].every(k => typeof ans[k] === 'boolean');
+      if (q.part === 3) return typeof ans === 'string' && ans.trim().length > 0;
+      return false;
+    }
+
+    function renderPalette() {
+      const palette = document.getElementById('question-palette');
+      let doneCount = 0;
+      let html = '';
+
+      state.questions.forEach((q, idx) => {
+        const done = isQuestionAnswered(q);
+        if (done) doneCount++;
+        const flagged = state.flagged[q.id];
+
+        let cls = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+        if (flagged) {
+          cls = 'bg-amber-400 text-slate-900 border-amber-500 font-extrabold';
+        } else if (done) {
+          cls = 'bg-emerald-500 text-white border-emerald-600 font-extrabold';
+        }
+
+        html += `
+          <button type="button" onclick="scrollToQuestion('${q.id}')"
+            class="h-9 rounded-xl border text-xs font-bold transition ${cls}">
+            ${idx + 1}
+          </button>`;
+      });
+
+      palette.innerHTML = html;
+      document.getElementById('sidebar-progress-badge').textContent = `${doneCount}/${state.questions.length} đã làm`;
+    }
+
+    function scrollToQuestion(qId) {
+      const el = document.getElementById(`card-${qId}`);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 82;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // 5. XÁC NHẬN NỘP BÀI, CHẤM ĐIỂM & HIỂN THỊ LỜI GIẢI
+    // =========================================================================
+    function confirmSubmitQuiz() {
+      const unanswered = state.questions.filter(q => !isQuestionAnswered(q)).length;
+      const msg = unanswered > 0
+        ? `Bạn còn ${unanswered} câu chưa hoàn thành đầy đủ. Bạn vẫn muốn nộp bài ngay bây giờ chứ?`
+        : 'Bạn đã hoàn thành tất cả câu hỏi! Sẵn sàng nộp bài và xem lời giải chi tiết?';
+
+      document.getElementById('confirm-title').textContent = 'Xác nhận nộp bài?';
+      document.getElementById('confirm-message').textContent = msg;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        submitQuiz();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-modal').classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+    }
+
+    function calculateScores() {
+      // Phần I: 12 câu * 0.25 = 3.0đ
+      let p1Correct = 0;
+      PART1_QUESTIONS.forEach(q => {
+        if (state.answers[q.id] === q.correct) p1Correct++;
+      });
+      const p1Score = p1Correct * 0.25;
+
+      // Phần II: Tính điểm trên 4 câu Đúng/Sai chuẩn đề (hoặc quy đổi 4.0đ nếu luyện bộ 30 câu)
+      const tfList = state.mode === 'exam'
+        ? PART2_EXAM_QUESTIONS
+        : [...PART2_EXAM_QUESTIONS, ...EXTRA_30_QUESTIONS];
+
+      let rawTfScore = 0;
+      tfList.forEach(q => {
+        const userObj = state.answers[q.id] || {};
+        let rightItems = 0;
+        q.items.forEach(it => {
+          if (userObj[it.key] === it.answer) rightItems++;
+        });
+        if (rightItems === 1) rawTfScore += 0.1;
+        else if (rightItems === 2) rawTfScore += 0.25;
+        else if (rightItems === 3) rawTfScore += 0.5;
+        else if (rightItems === 4) rawTfScore += 1.0;
+      });
+
+      const p2Score = state.mode === 'exam'
+        ? rawTfScore
+        : (rawTfScore / tfList.length) * 4.0;
+
+      // Phần III: Tự luận tự đối chiếu (mỗi câu tối đa 1.0đ -> tổng 3.0đ)
+      const p3Score = (state.selfScores.P3_Q1 || 0) + (state.selfScores.P3_Q2 || 0) + (state.selfScores.P3_Q3 || 0);
+
+      state.scores = {
+        p1: Number(p1Score.toFixed(2)),
+        p1Correct,
+        p2: Number(p2Score.toFixed(2)),
+        p3: Number(p3Score.toFixed(2)),
+        total: Number((p1Score + p2Score + p3Score).toFixed(2))
+      };
+    }
+
+    function updateScoreSummaryUI() {
+      calculateScores();
+      document.getElementById('result-total-score').textContent = formatComma(state.scores.total);
+      document.getElementById('result-part1-score').textContent = `${formatComma(state.scores.p1)} / 3,00 đ`;
+      document.getElementById('result-part1-detail').textContent = `Đúng ${state.scores.p1Correct}/12 câu (0,25đ/câu)`;
+      document.getElementById('result-part2-score').textContent = `${formatComma(state.scores.p2)} / 4,00 đ`;
+      document.getElementById('result-part3-score').textContent = `${formatComma(state.scores.p3)} / 3,00 đ`;
+
+      const rankEl = document.getElementById('result-badge-rank');
+      const t = state.scores.total;
+      if (t >= 8.0) {
+        rankEl.textContent = 'XUẤT SẮC • NẮM VỮNG KIẾN THỨC HK I';
+        rankEl.className = 'inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2';
+      } else if (t >= 6.5) {
+        rankEl.textContent = 'KHÁ TỐT • ÔN KỸ THÊM PHẦN VẬN DỤNG';
+        rankEl.className = 'inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold mb-2';
+      } else {
+        rankEl.textContent = 'CẦN CỐ GẮNG • XEM KỸ LỜI GIẢI & LỖI HAY GẶP';
+        rankEl.className = 'inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-2';
+      }
+    }
+
+    function submitQuiz() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.submitted = true;
+
+      document.getElementById('header-timer-box').classList.add('hidden');
+      document.getElementById('header-timer-box').classList.remove('flex');
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-result').classList.remove('hidden');
+
+      document.getElementById('result-student-title').textContent = `${state.studentName} – Lớp ${state.className}`;
+      document.getElementById('result-meta-info').textContent =
+        `Chế độ: ${state.mode === 'exam' ? 'Đề chuẩn 45 phút' : 'Ngân hàng 30 câu'} • Thời gian hoàn thành: ${formatTime(state.elapsedSeconds)}`;
+
+      updateScoreSummaryUI();
+      renderReviewList('all');
+
+      if (state.scores.total >= 7.0) {
+        playSuccessSound();
+        launchConfetti();
+      } else {
+        playClickSound();
+      }
+
+      sendResultToGoogleSheet(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSelfRubric(qId, pts, checked) {
+      const cur = state.selfScores[qId] || 0;
+      const next = checked ? Math.min(1, Number((cur + pts).toFixed(2))) : Math.max(0, Number((cur - pts).toFixed(2)));
+      state.selfScores[qId] = next;
+      playClickSound();
+      updateScoreSummaryUI();
+      const badge = document.getElementById(`self-score-badge-${qId}`);
+      if (badge) badge.textContent = `Điểm tự chấm câu này: ${formatComma(next)} / 1,00 đ`;
+    }
+
+    function filterReview(filterType) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filterType) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderReviewList(filterType);
+    }
+
+    function renderReviewList(filterType) {
+      const container = document.getElementById('review-container');
+      let html = '';
+
+      state.questions.forEach((q, idx) => {
+        const displayIndex = idx + 1;
+        let isCorrectOverall = true;
+
+        if (q.part === 1) {
+          isCorrectOverall = state.answers[q.id] === q.correct;
+        } else if (q.part === 2) {
+          const userObj = state.answers[q.id] || {};
+          isCorrectOverall = q.items.every(it => userObj[it.key] === it.answer);
+        }
+
+        if (filterType === 'wrong' && (q.part === 3 || isCorrectOverall)) return;
+        if (['NB', 'TH', 'VD'].includes(filterType) && q.level !== filterType) return;
+
+        const statusBadge = q.part === 3
+          ? '<span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">Tự luận đối chiếu</span>'
+          : (isCorrectOverall
+            ? '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Chính xác</span>'
+            : '<span class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">✕ Chưa chính xác</span>');
+
+        html += `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border ${isCorrectOverall || q.part === 3 ? 'border-slate-200' : 'border-rose-200'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-xl bg-slate-800 text-white font-display font-extrabold text-xs">Câu ${displayIndex}</span>
+                ${getLevelBadge(q.level)}
+                ${statusBadge}
+              </div>
+              <span class="text-xs text-slate-500">${q.topic}</span>
+            </div>`;
+
+        if (q.part === 1) {
+          const userChoice = state.answers[q.id];
+          html += `<p class="font-semibold text-slate-800 text-sm sm:text-base mb-3">${q.text}</p>`;
+          if (q.diagram) html += q.diagram;
+          html += `<div class="space-y-2 mb-4">`;
+          q.options.forEach((opt, oIdx) => {
+            let optStyle = 'border-slate-200 bg-slate-50 text-slate-700';
+            let tag = '';
+            if (oIdx === q.correct) {
+              optStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+              tag = '<span class="ml-2 text-xs font-extrabold text-emerald-700">[Đáp án đúng]</span>';
+            } else if (oIdx === userChoice && userChoice !== q.correct) {
+              optStyle = 'border-rose-500 bg-rose-50 text-rose-900 font-semibold';
+              tag = '<span class="ml-2 text-xs font-extrabold text-rose-700">[Em đã chọn]</span>';
+            }
+            html += `<div class="p-3 rounded-2xl border-2 text-sm ${optStyle}">${opt} ${tag}</div>`;
+          });
+          html += `</div>`;
+        } else if (q.part === 2) {
+          const userObj = state.answers[q.id] || {};
+          html += `<p class="font-semibold text-slate-800 text-sm sm:text-base mb-3">${q.stem}</p>`;
+          html += `<div class="space-y-2 mb-4">`;
+          q.items.forEach(it => {
+            const uVal = userObj[it.key];
+            const ok = uVal === it.answer;
+            const uText = typeof uVal === 'boolean' ? (uVal ? 'Đúng' : 'Sai') : 'Chưa chọn';
+            const cText = it.answer ? 'Đúng' : 'Sai';
+            html += `
+              <div class="p-3 rounded-2xl border ${ok ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                <div><strong class="text-slate-900">${it.key})</strong> ${it.text}</div>
+                <div class="shrink-0 text-xs font-bold flex items-center gap-2">
+                  <span class="px-2 py-1 rounded-lg bg-white border">Em chọn: <strong class="${ok ? 'text-emerald-700' : 'text-rose-700'}">${uText}</strong></span>
+                  <span class="px-2 py-1 rounded-lg bg-emerald-600 text-white">Đáp án: ${cText}</span>
+                </div>
+              </div>`;
+          });
+          html += `</div>`;
+        } else if (q.part === 3) {
+          const userEssay = (state.answers[q.id] || '').trim() || '(Học sinh bỏ trống phần trả lời)';
+          html += `<p class="font-semibold text-slate-800 text-sm sm:text-base mb-3">${q.text}</p>`;
+          if (q.diagram) html += q.diagram;
+          html += `
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-4">
+              <div class="text-xs font-bold text-slate-500 uppercase mb-1">Bài làm của em:</div>
+              <div class="text-sm text-slate-800 whitespace-pre-line">${userEssay}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 mb-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold uppercase text-amber-900">Hướng dẫn chấm &amp; Tự đánh giá điểm (tích vào ý em đã nêu đúng):</span>
+                <span id="self-score-badge-${q.id}" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold">
+                  Điểm tự chấm câu này: ${formatComma(state.selfScores[q.id] || 0)} / 1,00 đ
+                </span>
+              </div>
+              <div class="space-y-2">
+                ${q.rubric.map((r, rIdx) => `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-amber-200/80 cursor-pointer text-xs sm:text-sm">
+                    <input type="checkbox" onchange="toggleSelfRubric('${q.id}', ${r.points}, this.checked)" class="mt-1 w-4 h-4 accent-emerald-600" />
+                    <span><strong class="text-emerald-700">[+${formatComma(r.points)}đ]</strong> ${r.label}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>`;
+        }
+
+        // Hộp lời giải chi tiết + Lưu ý lỗi học sinh hay gặp
+        html += `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            ${q.explanation ? `
+              <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-700">
+                <div class="font-extrabold text-emerald-800 mb-1">💡 Lời giải chi tiết:</div>
+                <div class="whitespace-pre-line leading-relaxed">${q.explanation}</div>
+              </div>` : ''}
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-slate-700 ${q.part === 3 ? 'md:col-span-2' : ''}">
+              <div class="font-extrabold text-amber-800 mb-1">⚠️ Lưu ý lỗi học sinh hay gặp:</div>
+              <div class="leading-relaxed">${q.mistake}</div>
+            </div>
+          </div>
+        </div>`;
+      });
+
+      container.innerHTML = html || `<div class="bg-white rounded-3xl p-8 text-center text-slate-500 font-semibold">Không có câu hỏi nào khớp với bộ lọc hiện tại!</div>`;
+    }
+
+    function resetToStart() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Hiệu ứng Confetti chúc mừng khi đạt điểm >= 7.0
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#22c55e', '#10b981', '#f59e0b', '#0ea5e9', '#ec4899'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 3 + 2,
+        angle: Math.random() * 360
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.speed;
+          p.angle += 4;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 150) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
